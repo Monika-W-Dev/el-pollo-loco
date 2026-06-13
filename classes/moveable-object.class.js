@@ -6,4 +6,8 @@ class MoveableObject {
     moveRight() {
         console.log("moving right");
     }
+
+    moveLeft() {
+        
+    }
 }
