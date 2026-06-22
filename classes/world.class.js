@@ -33,23 +33,21 @@ class World {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         this.addObjectsToMap(this.backgroundObjects);
-
         this.addObjectsToMap(this.enemies);
-
         this.addObjectsToMap(this.clouds);
-
         this.addToMap(this.character);
 
         requestAnimationFrame(() => this.draw());
 
     }
-    addToMap(mo) {
-        this.ctx.drawImage(mo.img, mo.x, mo.y, mo.width, mo.height);
-    }
 
     addObjectsToMap(objects) {
         objects.forEach(object => {
-            this.ctx.drawImage(object.img, object.x, object.y, object.width, object.height);
+            this.addToMap(object);
         });
+    }
+
+    addToMap(mo) {
+        this.ctx.drawImage(mo.img, mo.x, mo.y, mo.width, mo.height);
     }
 }
