@@ -1,6 +1,6 @@
 class Chicken extends MoveableObject {
     height = 60;
-    width = 60;
+    width = 50;
     y = 360;
 
     constructor() {
