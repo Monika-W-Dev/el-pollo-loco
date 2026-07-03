@@ -40,7 +40,6 @@ class World {
         requestAnimationFrame(() => this.draw());
 
     }
-
     addObjectsToMap(objects) {
         objects.forEach(object => {
             this.addToMap(object);
