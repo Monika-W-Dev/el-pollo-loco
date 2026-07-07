@@ -2,6 +2,7 @@ class Chicken extends MoveableObject {
     height = 60;
     width = 50;
     y = 360;
+    
 
     IMAGES_WALKING = [
         'img/3_enemies_chicken/chicken_normal/1_walk/1_w.png',
@@ -16,9 +17,11 @@ class Chicken extends MoveableObject {
         this.loadImages(this.IMAGES_WALKING);
         this.animateChicken();
         this.x = 210 + Math.random() * 500;
+        this.speed = 0.15 + Math.random() * 0.25;
     }
 
     animateChicken() {
+        this.moveLeft();
         setInterval(() => {
             let i = this.currentImage % this.IMAGES_WALKING.length;
             let path = this.IMAGES_WALKING[i];
@@ -26,4 +29,6 @@ class Chicken extends MoveableObject {
             this.currentImage++;
         }, 1000/8);
     }
+
+
 }

@@ -5,8 +5,8 @@ class MoveableObject {
     height = 150;
     width = 100;
     imageCache = {};
-
     currentImage = 0;
+    speed;
 
     loadImage(path) {
         this.img = new Image();
@@ -31,6 +31,12 @@ class MoveableObject {
     }
 
     moveLeft() {
-
+        setInterval(() => {
+            this.x -= this.speed;
+            // if (this.x < -this.width) {
+            //     // this.x = 720 + Math.random() * 200;
+            //     this.y = Math.random() * 70;
+            // }
+        }, 1000 / 60);
     }
 }
