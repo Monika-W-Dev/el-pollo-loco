@@ -26,7 +26,7 @@ window.addEventListener("keydown", (event) => {
     if (event.key == " ") {
         keyboard.SPACE = true;
     }
-    console.log(event);
+    // console.log(event);
 });
 
 window.addEventListener("keyup", (event) => {
@@ -45,5 +45,5 @@ window.addEventListener("keyup", (event) => {
     if (event.key == " ") {
         keyboard.SPACE = false;
     }
-    console.log(event);
+    // console.log(event);
 });
