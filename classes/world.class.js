@@ -1,16 +1,11 @@
 class World {
 
     character = new Character();
-    enemies = level1.enemies;
+    level = level1;
     ctx;
     canvas;
     keyboard;
     camera_x = 0;
-
-    clouds = level1.clouds;
-
-    backgroundObjects = level1.backgroundObjects;
-
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -30,9 +25,9 @@ class World {
 
         this.ctx.translate(this.camera_x, 0);
 
-        this.addObjectsToMap(this.backgroundObjects);
-        this.addObjectsToMap(this.enemies);
-        this.addObjectsToMap(this.clouds);
+        this.addObjectsToMap(this.level.backgroundObjects);
+        this.addObjectsToMap(this.level.enemies);
+        this.addObjectsToMap(this.level.clouds);
         this.addToMap(this.character);
 
         this.ctx.translate(-this.camera_x, 0);
@@ -71,10 +66,10 @@ class World {
             let x = i * width;
             let imgIndex = (Math.abs(i) % 2 === 0) ? 1 : 2;
 
-            this.backgroundObjects.push(
+            this.level.backgroundObjects.push(
                 new BackgroundObjects('img/5_background/layers/air.png', x, 0, width, height)
             );
-            this.backgroundObjects.push(
+            this.level.backgroundObjects.push(
                 new BackgroundObjects(`img/5_background/layers/3_third_layer/${imgIndex}.png`, x, 0, width, height),
                 new BackgroundObjects(`img/5_background/layers/2_second_layer/${imgIndex}.png`, x, 0, width, height),
                 new BackgroundObjects(`img/5_background/layers/1_first_layer/${imgIndex}.png`, x, 0, width, height)
