@@ -1,4 +1,7 @@
 class Endboss extends MoveableObject {
+    y = 90;
+    height = 360;
+    width = 280;
 
     IMAGES_WALKING = [
         'img/4_enemie_boss_chicken/2_alert/G5.png',
@@ -14,10 +17,7 @@ class Endboss extends MoveableObject {
     constructor() {
         super().loadImage(this.IMAGES_WALKING[0]);
         this.loadImages(this.IMAGES_WALKING);
-        this.x = 640;
-        this.y = 90;
-        this.height = 360;
-        this.width = 280;
+        this.x = 2200;
         this.animate();
     }
 
