@@ -47,7 +47,7 @@ class Character extends MoveableObject {
 
             if (this.world.keyboard.UP && !this.isAboveGround()) {
                 this.y -= this.speedY;
-                this.speedY = 30;
+                this.speedY = 22;
             }
         
 
