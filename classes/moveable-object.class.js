@@ -9,7 +9,7 @@ class MoveableObject {
     speed;
     otherDirection = false;
     speedY = 0;
-    acceleration = 1.25;
+    acceleration = 1.2;
 
     applyGravity() {
         setInterval(() => {
@@ -42,9 +42,21 @@ class MoveableObject {
         });
     }
 
+    draw(ctx) {
+        ctx.drawImage(this.img, this.x, this.y, this.width, this.height);
+
+    }
+
+    drawFrame(ctx) {
+        ctx.beginPath();
+        ctx.lineWidth = '5';
+        ctx.strokeStyle = 'blue';
+        ctx.rect(this.x, this.y, this.width, this.height);
+        ctx.stroke();
+    }
+
     moveRight() {
         this.x += this.speed;
-        this.otherDirection = false;
     }
 
     moveLeft() {

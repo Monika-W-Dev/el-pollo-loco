@@ -37,6 +37,7 @@ class Character extends MoveableObject {
     animate() {
         setInterval(() => {
             if (this.world.keyboard.RIGHT && this.x < this.world.level.level_end_x) {
+                this.otherDirection = false;
                 this.moveRight();
             }
             if (this.world.keyboard.LEFT && this.x > 0) {
