@@ -43,17 +43,12 @@ class MoveableObject {
     }
 
     moveRight() {
-        console.log("moving right");
+        this.x += this.speed;
+        this.otherDirection = false;
     }
 
     moveLeft() {
-        setInterval(() => {
-            this.x -= this.speed;
-            // if (this.x < -this.width) {
-            //     // this.x = 720 + Math.random() * 200;
-            //     this.y = Math.random() * 70;
-            // }
-        }, 1000 / 60);
+        this.x -= this.speed;
     }
 
     playAnimation(images) {
@@ -61,5 +56,10 @@ class MoveableObject {
         let path = images[i];
         this.img = this.imageCache[path];
         this.currentImage++;
+    }
+
+    jump() {
+        this.y -= this.speedY;
+        this.speedY = 22;
     }
 }
