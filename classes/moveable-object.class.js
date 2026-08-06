@@ -11,8 +11,7 @@ class MoveableObject {
     speedY = 0;
     acceleration = 1.2;
     energy = 100;
-    isHurt = false;
-    isDead = false;
+   lastHit = 0;
 
     applyGravity() {
         setInterval(() => {
@@ -85,6 +84,26 @@ class MoveableObject {
             this.y + this.height > mo.y &&
             this.x < mo.x &&
             this.y < mo.y + mo.height
+    }
+
+    hit() {
+        this.energy -= 10;
+        if (this.energy <= 0) {
+            this.energy = 0;
+            // this.gameOver();
+        } else {
+            this.lastHit = new Date().getTime();
+        }
+    }
+   
+    isHurt() {
+        let timepassed = new Date().getTime() - this.lastHit;
+        timepassed = timepassed / 1000;
+        return timepassed < 1.2;
+    }
+
+     isDead() {
+        return this.energy == 0;
     }
 
 }

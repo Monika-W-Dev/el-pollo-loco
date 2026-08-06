@@ -24,17 +24,10 @@ class World {
     checkCollisions() {
         setInterval(() => {
             this.level.enemies.forEach((enemy) => {
-                if(this.character.isColliding(enemy) && this.character.energy > 0) {
-                  this.character.isHurt = true;
-                    this.character.energy -= 10;  
-                   console.log(this.character.energy); 
-                   if (this.character.energy <= 0) {
-                    this.character.energy = 0;
-                    this.gameOver();
-                   } 
-                } else {
-                    this.character.isHurt = false;
-                   }
+                if (this.character.isColliding(enemy) && this.character.energy > 0) {
+                    this.character.hit();
+                    console.log(this.character.energy);
+                }
             });
         }, 1000);
     }
