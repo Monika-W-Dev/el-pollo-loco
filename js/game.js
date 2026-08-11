@@ -26,6 +26,9 @@ window.addEventListener("keydown", (event) => {
     if (event.key == " ") {
         keyboard.SPACE = true;
     }
+    if (event.key == "g") {
+        keyboard.G = true;
+    }
     // console.log(event);
 });
 
@@ -44,6 +47,9 @@ window.addEventListener("keyup", (event) => {
     }
     if (event.key == " ") {
         keyboard.SPACE = false;
+    }
+    if (event.key == "g") {
+        keyboard.G = false;
     }
     // console.log(event);
 });

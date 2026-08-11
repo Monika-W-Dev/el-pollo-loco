@@ -7,7 +7,7 @@ class World {
     keyboard;
     camera_x = 0;
     statusBar = new Statusbar();
-
+    throwableObject = [new ThrowableObject()];
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -55,6 +55,8 @@ class World {
 
         this.addObjectsToMap(this.level.enemies);
         this.addToMap(this.character);
+
+        this.addObjectsToMap(this.throwableObject);
 
         this.ctx.translate(-this.camera_x, 0);
 
