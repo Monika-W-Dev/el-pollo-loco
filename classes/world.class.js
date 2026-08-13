@@ -7,7 +7,7 @@ class World {
     keyboard;
     camera_x = 0;
     statusBar = new Statusbar();
-    throwableObject = [new ThrowableObject()];
+    bottle = [];
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -16,23 +16,36 @@ class World {
         this.draw();
         this.setWorld();
         this.initBackground(10);
-        this.checkCollisions();
+        this.run();
     }
 
     setWorld() {
         this.character.world = this;
     }
 
-    checkCollisions() {
+    run() {
         setInterval(() => {
-            this.level.enemies.forEach((enemy) => {
-                if (this.character.isColliding(enemy) && this.character.energy > 0) {
-                    this.character.hit();
-                    this.statusBar.setPercentage(this.character.energy);
-                    console.log(this.character.energy);
-                }
-            });
-        }, 1000);
+            this.checkCollisions();
+            this.checkThrowObjects();
+        }, 200);
+    }
+
+    checkCollisions() {
+        this.level.enemies.forEach((enemy) => {
+            if (this.character.isColliding(enemy) && this.character.energy > 0) {
+                this.character.hit();
+                this.statusBar.setPercentage(this.character.energy);
+                console.log(this.character.energy);
+            }
+        });
+    }
+
+    checkThrowObjects() {
+        if (this.keyboard.G && this.character.energy > 0) { 
+            let bottle = new ThrowableObject();
+            bottle.throw(this.character.x + 40, this.character.y + 80);
+            this.bottle.push(bottle);  
+        }
     }
 
     gameOver() {
@@ -56,7 +69,7 @@ class World {
         this.addObjectsToMap(this.level.enemies);
         this.addToMap(this.character);
 
-        this.addObjectsToMap(this.throwableObject);
+        this.addObjectsToMap(this.bottle);
 
         this.ctx.translate(-this.camera_x, 0);
 
