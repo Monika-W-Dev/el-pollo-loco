@@ -2,7 +2,7 @@ class Level {
     enemies;
     clouds;
     backgroundObjects;
-    level_end_x = 2600;
+    level_end_x = 2800;
     bottles;
 
     constructor(enemies, clouds, backgroundObjects, bottles){
