@@ -41,10 +41,10 @@ class World {
     }
 
     checkThrowObjects() {
-        if (this.keyboard.G && this.character.energy > 0) { 
+        if (this.keyboard.G && this.character.energy > 0) {
             let bottle = new ThrowableObject();
             bottle.throw(this.character.x + 40, this.character.y + 80);
-            this.bottle.push(bottle);  
+            this.bottle.push(bottle);
         }
     }
 
@@ -67,6 +67,7 @@ class World {
         this.ctx.translate(this.camera_x, 0);
 
         this.addObjectsToMap(this.level.enemies);
+
         this.addToMap(this.character);
 
         this.addObjectsToMap(this.bottle);

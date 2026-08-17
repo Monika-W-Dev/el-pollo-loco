@@ -34,10 +34,10 @@ class ThrowableObject extends MoveableObject {
     throw(x, y) {
         this.x = x;
         this.y = y;
-        this.speedY = 30;
+        this.speedY = 22;
         this.applyGravity();
         setInterval(() => {
-            this.x += 10;
+            this.x += 12;
         }, 50);
     }
 
