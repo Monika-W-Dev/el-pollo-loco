@@ -8,6 +8,7 @@ class World {
     camera_x = 0;
     statusBar = new Statusbar();
     bottle = [];
+    bossReached = false;
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -27,6 +28,7 @@ class World {
         setInterval(() => {
             this.checkCollisions();
             this.checkThrowObjects();
+            this.checkEndbossReached();
         }, 200);
     }
 
@@ -48,6 +50,12 @@ class World {
         }
     }
 
+    checkEndbossReached() {
+        if (this.character.x >= 1800) {
+            this.level.clouds.forEach(cloud => cloud.bossReached = true);
+        }
+    }
+
     gameOver() {
         if (this.character.energy <= 0) {
             this.character.isDead = true;
@@ -60,7 +68,8 @@ class World {
 
         this.ctx.translate(this.camera_x, 0);
         this.addObjectsToMap(this.level.backgroundObjects);
-        this.addObjectsToMap(this.level.clouds);
+   
+        this.drawClouds();
 
         this.ctx.translate(-this.camera_x, 0);
         this.addToMap(this.statusBar);
@@ -77,6 +86,7 @@ class World {
         requestAnimationFrame(() => this.draw());
 
     }
+
     addObjectsToMap(objects) {
         objects.forEach(object => {
             this.addToMap(object);
@@ -107,6 +117,16 @@ class World {
         mo.x = mo.x * -1;
         this.ctx.restore();
     }
+
+
+    drawClouds(cloud) {
+        this.level.clouds.forEach(cloud => {
+        this.ctx.filter = `brightness(${cloud.brightness}%)`;
+        this.addToMap(cloud);
+        this.ctx.filter = 'none'; // Wichtig: Filter für nächste Objekte zurücksetzen!
+    });
+    }
+
 
     initBackground(numSegments) {
         const width = 719; // Breite eines einzelnen Hintergrund-Abschnitts
