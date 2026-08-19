@@ -2,6 +2,12 @@ class Endboss extends MoveableObject {
     y = 90;
     height = 360;
     width = 280;
+    offset = {
+        top: 120,
+        right: 34,
+        bottom: 36,
+        left: 54
+    }
 
     IMAGES_WALKING = [
         'img/4_enemie_boss_chicken/2_alert/G5.png',

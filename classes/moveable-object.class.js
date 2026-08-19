@@ -7,21 +7,14 @@ class MoveableObject extends DrawableObject {
     energy = 100;
     lastHit = 0;
 
+
     applyGravity() {
         setInterval(() => {
-            if (this.isAboveGround() || this.speedY > 0 ) {
+            if (this.isAboveGround() || this.speedY > 0) {
                 this.y -= this.speedY;
                 this.speedY -= this.acceleration;
             }
         }, 1000 / 25);
-    }
-
-    isAboveGround() {
-        if (this instanceof ThrowableObject) {
-            return true;
-        } else {
-            return this.y < 180;
-        }
     }
 
     playAnimation(images) {
@@ -31,6 +24,7 @@ class MoveableObject extends DrawableObject {
         this.currentImage++;
     }
 
+    //#region Game Controls
     moveRight() {
         this.x += this.speed;
     }
@@ -39,18 +33,41 @@ class MoveableObject extends DrawableObject {
         this.x -= this.speed;
     }
 
-
-
     jump() {
         this.y -= this.speedY;
         this.speedY = 22;
     }
 
+    bounce() {
+        this.speedY = 15;
+        this.x += this.speed;
+    }
+    //#endregion
+
+    //#region Status 
+    isAboveGround() {
+        if (this instanceof ThrowableObject) {
+            return true;
+        } else {
+            return this.y < 180;
+        }
+    }
+
     isColliding(mo) {
-        return this.x + this.width > mo.x &&
-            this.y + this.height > mo.y &&
-            this.x < mo.x &&
-            this.y < mo.y + mo.height
+        return this.x + this.width - this.offset.right > mo.x + mo.offset.left &&
+            this.y + this.height - this.offset.bottom > mo.y + mo.offset.top &&
+            this.x + this.offset.left < mo.x + mo.width - mo.offset.right &&
+            this.y + this.offset.top < mo.y + mo.height - mo.offset.bottom;
+    }
+
+    isCollidingFromAbove(mo) {
+        let isColliding = this.isColliding(mo);
+        let isFalling = this.speedY < 0;
+        let characterBottom = this.y + this.height - this.offset.bottom;
+        let enemyTop = mo.y + mo.offset.top;
+        let isAboveEnemy = characterBottom <= enemyTop + mo.height + 20;
+
+        return isColliding && isFalling && isAboveEnemy;
     }
 
     hit() {
@@ -73,4 +90,9 @@ class MoveableObject extends DrawableObject {
         return this.energy == 0;
     }
 
+    // killed(){
+    //     this.isDead = true;
+    //     this.speed = 0;
+    // }
+    //#endregion
 }

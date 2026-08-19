@@ -29,12 +29,22 @@ class World {
             this.checkCollisions();
             this.checkThrowObjects();
             this.checkEndbossReached();
+
         }, 200);
     }
 
     checkCollisions() {
         this.level.enemies.forEach((enemy) => {
-            if (this.character.isColliding(enemy) && this.character.energy > 0) {
+            if (this.character.isCollidingFromAbove(enemy)) {
+                this.character.bounce();
+                enemy.killed();
+                // setTimeout(() => {
+                //     let index = this.level.enemies.indexOf(enemy);
+                //     if (index > -1) {
+                //         this.level.enemies.splice(index, 1);
+                //     }
+                // }, 1000);
+            } else if (this.character.isColliding(enemy) && this.character.energy > 0) {
                 this.character.hit();
                 this.statusBar.setPercentage(this.character.energy);
                 console.log(this.character.energy);
@@ -63,12 +73,13 @@ class World {
         }
     }
 
+    //#region DRAW Objects
     draw() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         this.ctx.translate(this.camera_x, 0);
         this.addObjectsToMap(this.level.backgroundObjects);
-   
+
         this.drawClouds();
 
         this.ctx.translate(-this.camera_x, 0);
@@ -121,10 +132,10 @@ class World {
 
     drawClouds(cloud) {
         this.level.clouds.forEach(cloud => {
-        this.ctx.filter = `brightness(${cloud.brightness}%)`;
-        this.addToMap(cloud);
-        this.ctx.filter = 'none'; // Wichtig: Filter für nächste Objekte zurücksetzen!
-    });
+            this.ctx.filter = `brightness(${cloud.brightness}%)`;
+            this.addToMap(cloud);
+            this.ctx.filter = 'none'; // Wichtig: Filter für nächste Objekte zurücksetzen!
+        });
     }
 
 
@@ -146,4 +157,5 @@ class World {
             );
         }
     }
+    //#endregion
 }
