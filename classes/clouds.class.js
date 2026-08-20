@@ -22,7 +22,7 @@ class Clouds extends MoveableObject {
     }
 
     updateBrightness() {
-        if (this.bossReached && this.brightness > this.targetBrightness && this.height < 340 && this.width < 440) {
+        if (this.bossReached && this.brightness > this.targetBrightness && this.height < 360 && this.width < 460) {
             this.brightness -= 0.5;
             this.height += 0.5;
             this.width += 0.5;

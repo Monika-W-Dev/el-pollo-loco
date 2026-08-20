@@ -24,12 +24,12 @@ class World {
         this.character.world = this;
     }
 
+    //#region Game run()
     run() {
         setInterval(() => {
             this.checkCollisions();
             this.checkThrowObjects();
             this.checkEndbossReached();
-
         }, 1000 / 10);
     }
 
@@ -69,6 +69,8 @@ class World {
             this.level.clouds.forEach(cloud => cloud.bossReached = true);
         }
     }
+
+    //#endregion
 
     gameOver() {
         if (this.character.energy <= 0) {
