@@ -90,9 +90,9 @@ class MoveableObject extends DrawableObject {
         return this.energy == 0;
     }
 
-    // killed(){
-    //     this.isDead = true;
-    //     this.speed = 0;
-    // }
+    killed() {
+        this.isDead = true;
+        this.speed = 0;
+    }
     //#endregion
 }
