@@ -1,8 +1,8 @@
 class Chick extends MoveableObject {
-    height = 40;
-    width = 32;
-    y = 380;
-    isDead = false; 
+    height = 54;
+    width = 44;
+    y = 370;
+
 
     offset = {
         top: 8,
@@ -23,7 +23,8 @@ class Chick extends MoveableObject {
 
 
     constructor() {
-        super().loadImage('img/3_enemies_chicken/chicken_small/1_walk/1_w.png');
+        super();
+        this.loadImage('img/3_enemies_chicken/chicken_small/1_walk/1_w.png');
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_DEAD);
         this.animate();
@@ -31,19 +32,20 @@ class Chick extends MoveableObject {
         this.speed = 0.3 + Math.random() * 0.28;
     }
 
-    animate() {
+     animate() {
         setInterval(() => {
-            this.moveLeft();
+            if (!this.isDead()) {
+                this.moveLeft();
+            }
         }, 1000 / 60);
 
         setInterval(() => {
-            if (!this.isDead) {
+            if (!this.isDead()) {
                 this.playAnimation(this.IMAGES_WALKING);
             } else {
                 this.playAnimation(this.IMAGES_DEAD);
             }
         }, 1000 / 8);
     }
-
 
 }

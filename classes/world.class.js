@@ -35,25 +35,46 @@ class World {
 
     checkCollisions() {
         this.level.enemies.forEach((enemy) => {
-            if (enemy.isDead) {
-                return;
-            }
-            if (this.character.isCollidingFromAbove(enemy)) {
-                this.character.bounce();
+        if (enemy.isDead()) return;
+
+        if (this.character.isCollidingFromAbove(enemy)) {
+            this.character.bounce();
+            enemy.kill();
+            
+            setTimeout(() => {
                 let i = this.level.enemies.indexOf(enemy);
-                this.level.enemies[i].killed();
-                setTimeout(() => {
-                    let i = this.level.enemies.indexOf(enemy);
-                    if (i !== -1) {
-                        this.level.enemies.splice(i, 1);
-                    }
-                }, 1000);
-            } else if (this.character.isColliding(enemy) && this.character.energy > 0) {
-                this.character.hit();
-                this.statusBar.setPercentage(this.character.energy);
-                console.log(this.character.energy);
-            }
-        });
+                if (i !== -1) this.level.enemies.splice(i, 1);
+            }, 1000);
+
+            return; // ✅ WICHTIG: Schleifendurchlauf beenden, damit kein hit() mehr aufgerufen wird!
+        } 
+        
+        if (this.character.isColliding(enemy) && !this.character.isDead()) {
+            this.character.hit();
+            this.statusBar.setPercentage(this.character.energy);
+        }
+    });
+        // this.level.enemies.forEach((enemy) => {
+        //     if (enemy.isDead()) {
+        //         return;
+        //     }
+        //     if (this.character.isCollidingFromAbove(enemy)) {
+        //         this.character.bounce();
+        //         enemy.kill();
+        //         // let i = this.level.enemies.indexOf(enemy);
+        //         // this.level.enemies[i].killed();
+        //         setTimeout(() => {
+        //             let i = this.level.enemies.indexOf(enemy);
+        //             if (i !== -1) {
+        //                 this.level.enemies.splice(i, 1);
+        //             }
+        //         }, 1000);
+        //     } else if (this.character.isColliding(enemy) && this.character.energy > 0) {
+        //         this.character.hit();
+        //         this.statusBar.setPercentage(this.character.energy);
+        //         console.log(this.character.energy);
+        //     }
+        // });
     }
 
     checkThrowObjects() {

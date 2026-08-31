@@ -1,8 +1,7 @@
 class Chicken extends MoveableObject {
     height = 60;
     width = 50;
-    y = 360;
-    isDead = false;
+    y = 366;
 
     offset = {
         top: 10,
@@ -25,7 +24,8 @@ class Chicken extends MoveableObject {
 
 
     constructor() {
-        super().loadImage('img/3_enemies_chicken/chicken_normal/1_walk/1_w.png');
+        super();
+        this.loadImage('img/3_enemies_chicken/chicken_normal/1_walk/1_w.png');
         this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_DEAD);
         this.animate();
@@ -35,11 +35,13 @@ class Chicken extends MoveableObject {
 
     animate() {
         setInterval(() => {
-            this.moveLeft();
+            if (!this.isDead()) {
+                this.moveLeft();
+            }
         }, 1000 / 60);
 
         setInterval(() => {
-            if (!this.isDead) {
+            if (!this.isDead()) {
                 this.playAnimation(this.IMAGES_WALKING);
             } else {
                 this.playAnimation(this.IMAGES_DEAD);

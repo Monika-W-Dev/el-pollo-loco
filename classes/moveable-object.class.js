@@ -13,6 +13,8 @@ class MoveableObject extends DrawableObject {
             if (this.isAboveGround() || this.speedY > 0) {
                 this.y -= this.speedY;
                 this.speedY -= this.acceleration;
+            } else {
+                this.speedY = 0;
             }
         }, 1000 / 25);
     }
@@ -34,13 +36,13 @@ class MoveableObject extends DrawableObject {
     }
 
     jump() {
-        this.y -= this.speedY;
+        // this.y -= this.speedY;
         this.speedY = 22;
     }
 
     bounce() {
         this.speedY = 15;
-        this.x += this.speed;
+        // this.x += this.speed;
     }
     //#endregion
 
@@ -61,13 +63,11 @@ class MoveableObject extends DrawableObject {
     }
 
     isCollidingFromAbove(mo) {
-        let isColliding = this.isColliding(mo);
-        let isFalling = this.speedY < -2;
         let characterBottom = this.y + this.height - this.offset.bottom;
         let enemyTop = mo.y + mo.offset.top;
-        let isAboveEnemy = characterBottom <= enemyTop +20;
-
-        return isColliding && isFalling && isAboveEnemy;
+        return this.isColliding(mo) &&
+            this.speedY < 0 &&
+            characterBottom <= enemyTop + (mo.height * 0.6);
     }
 
     hit() {
@@ -93,8 +93,8 @@ class MoveableObject extends DrawableObject {
         return this.energy == 0;
     }
 
-    killed() {
-        this.isDead = true;
+    kill() {
+        this.energy = 0;
         this.speed = 0;
     }
     //#endregion
