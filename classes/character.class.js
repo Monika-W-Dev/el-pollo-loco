@@ -82,7 +82,50 @@ class Character extends MoveableObject {
         this.animate();
     }
 
+    // animate() {
+    //     setInterval(() => {
+    //         if (this.world.keyboard.RIGHT && !this.isHurt() && this.x < this.world.level.level_end_x) {
+    //             this.otherDirection = false;
+    //             this.moveRight();
+    //         }
+    //         if (this.world.keyboard.LEFT && !this.isHurt() && this.x > 0) {
+    //             this.otherDirection = true;
+    //             this.moveLeft();
+    //         }
+
+    //         if (this.world.keyboard.SPACE && !this.isHurt() && !this.isAboveGround()) {
+    //             this.jump();
+    //         }
+
+    //         this.world.camera_x = -this.x - this.width / 2 + 100;
+    //     }, 1000 / 60);
+
+    //     setInterval(() => {
+    //         if (this.isDead()) {
+    //             this.playAnimation(this.IMAGES_DEAD);
+    //         } else if (this.isAboveGround()) {
+    //             this.playAnimation(this.IMAGES_JUMPING);
+    //         } else if (this.isHurt()) {
+    //             this.playAnimation(this.IMAGES_HURT);
+    //         } else {
+    //             if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
+    //                 this.playAnimation(this.IMAGES_WALKING);
+    //             }
+    //             else {
+    //                 this.playAnimation(this.IMAGES_IDLE);
+    //             }
+    //         }
+    //     }, 1000 / 20);   //Evtl. 8 für idle
+
+    // }
+
     animate() {
+        this.setMovementLoop();
+        this.setFastAnimationLoop();
+        this.setSlowAnimationLoop();
+    }
+
+    setMovementLoop() {
         setInterval(() => {
             if (this.world.keyboard.RIGHT && !this.isHurt() && this.x < this.world.level.level_end_x) {
                 this.otherDirection = false;
@@ -92,83 +135,38 @@ class Character extends MoveableObject {
                 this.otherDirection = true;
                 this.moveLeft();
             }
-
             if (this.world.keyboard.SPACE && !this.isHurt() && !this.isAboveGround()) {
                 this.jump();
             }
-
-            this.world.camera_x = -this.x - this.width / 2 + 100;
+            this.world.camera_x = -this.x + 100;
         }, 1000 / 60);
+    }
 
+    setFastAnimationLoop() {
         setInterval(() => {
             if (this.isDead()) {
                 this.playAnimation(this.IMAGES_DEAD);
-            } else if (this.isAboveGround()) {
-                this.playAnimation(this.IMAGES_JUMPING);
             } else if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
-            } else {
-                if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
-                    this.playAnimation(this.IMAGES_WALKING);
-                }
-                else {
+            } else if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
+                this.playAnimation(this.IMAGES_WALKING);
+            }
+        }, 100);
+    }
+
+    setSlowAnimationLoop() {
+        setInterval(() => {
+            let isMoving = this.world.keyboard.RIGHT || this.world.keyboard.LEFT;
+
+            if (!this.isDead() && !this.isHurt() && !isMoving) {
+                if (this.isAboveGround()) {
+                    this.playAnimation(this.IMAGES_JUMPING);
+                } else {
                     this.playAnimation(this.IMAGES_IDLE);
                 }
             }
-        }, 1000 / 20);   //Evtl. 8 für idle
-
+        }, 200);
     }
-
-    // animate() {
-    //     this.setMovementLoop();
-    //     this.setFastAnimationLoop();
-    //     this.setSlowAnimationLoop();
-    // }
-
-    // // 1. Bewegungen & Physik (60 FPS für flüssige Steuerung)
-    // setMovementLoop() {
-    //     setInterval(() => {
-    //         if (this.world.keyboard.RIGHT && !this.isHurt() && this.x < this.world.level.level_end_x) {
-    //             this.moveRight();
-    //         }
-    //         if (this.world.keyboard.LEFT && !this.isHurt() && this.x > 0) {
-    //             this.moveLeft();
-    //         }
-    //         if (this.world.keyboard.SPACE && !this.isHurt() && !this.isAboveGround()) {
-    //             this.jump();
-    //         }
-    //         this.world.camera_x = -this.x + 100;
-    //     }, 1000 / 60);
-    // }
-
-    // // 2. Schnelle Animationen (alle 100ms)
-    // setFastAnimationLoop() {
-    //     setInterval(() => {
-    //         if (this.isDead()) {
-    //             this.playAnimation(this.IMAGES_DEAD);
-    //         } else if (this.isHurt()) {
-    //             this.playAnimation(this.IMAGES_HURT);
-    //         } else if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
-    //             this.playAnimation(this.IMAGES_WALKING);
-    //         }
-    //     }, 100);
-    // }
-
-    // // 3. Langsame Animationen (alle 200ms)
-    // setSlowAnimationLoop() {
-    //     setInterval(() => {
-    //         // Nur abspielen, wenn KEINE der schnellen Animationen aktiv ist
-    //         let isMoving = this.world.keyboard.RIGHT || this.world.keyboard.LEFT;
-
-    //         if (!this.isDead() && !this.isHurt() && !isMoving) {
-    //             if (this.isAboveGround()) {
-    //                 this.playAnimation(this.IMAGES_JUMPING);
-    //             } else {
-    //                 this.playAnimation(this.IMAGES_IDLE);
-    //             }
-    //         }
-    //     }, 200);
-    // }
 
 
 }

@@ -8,6 +8,7 @@ class World {
     camera_x = 0;
     statusBar = new Statusbar();
     bottle = [];
+    coins = [];
     bossReached = false;
 
     constructor(canvas, keyboard) {
