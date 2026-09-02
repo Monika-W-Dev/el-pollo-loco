@@ -8,7 +8,6 @@ class World {
     camera_x = 0;
     statusBar = new Statusbar();
     bottle = [];
-    coins = [];
     bossReached = false;
 
     constructor(canvas, keyboard) {
@@ -119,6 +118,7 @@ class World {
         this.addToMap(this.character);
 
         this.addObjectsToMap(this.bottle);
+        this.addObjectsToMap(this.level.coins);
 
         this.ctx.translate(-this.camera_x, 0);
 
