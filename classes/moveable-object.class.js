@@ -59,7 +59,7 @@ class MoveableObject extends DrawableObject {
 
     isCollidingFromAbove(mo) {
         let characterBottom = this.y + this.height - this.offset.bottom;
-        let enemyTop = mo.y + mo.offset.top;
+        let enemyTop = mo.y + mo.offset.top + 2;
         return this.isColliding(mo) &&
             this.speedY < 0 &&
             characterBottom <= enemyTop + (mo.height * 0.6);

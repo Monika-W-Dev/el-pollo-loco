@@ -8,6 +8,8 @@ class World {
     camera_x = 0;
     statusBar = new Statusbar();
     bottle = [];
+    coins = [];
+    maxItem = 5;
     bossReached = false;
 
     constructor(canvas, keyboard) {
@@ -30,30 +32,30 @@ class World {
             this.checkCollisions();
             this.checkThrowObjects();
             this.checkEndbossReached();
-        }, 1000 / 10);
+        }, 1000 / 25);
     }
 
     checkCollisions() {
         this.level.enemies.forEach((enemy) => {
-        if (enemy.isDead()) return;
+            if (enemy.isDead()) return;
 
-        if (this.character.isCollidingFromAbove(enemy)) {
-            this.character.bounce();
-            enemy.kill();
-            
-            setTimeout(() => {
-                let i = this.level.enemies.indexOf(enemy);
-                if (i !== -1) this.level.enemies.splice(i, 1);
-            }, 1000);
+            if (this.character.isCollidingFromAbove(enemy)) {
+                this.character.bounce();
+                enemy.kill();
 
-            return; // ✅ WICHTIG: Schleifendurchlauf beenden, damit kein hit() mehr aufgerufen wird!
-        } 
-        
-        if (this.character.isColliding(enemy) && !this.character.isDead()) {
-            this.character.hit();
-            this.statusBar.setPercentage(this.character.energy);
-        }
-    });
+                setTimeout(() => {
+                    let i = this.level.enemies.indexOf(enemy);
+                    if (i !== -1) this.level.enemies.splice(i, 1);
+                }, 1000);
+
+                return;
+            }
+
+            if (this.character.isColliding(enemy) && !this.character.isDead()) {
+                this.character.hit();
+                this.statusBar.setPercentage(this.character.energy);
+            }
+        });
         // this.level.enemies.forEach((enemy) => {
         //     if (enemy.isDead()) {
         //         return;
@@ -75,6 +77,18 @@ class World {
         //         console.log(this.character.energy);
         //     }
         // });
+        this.level.coins.forEach((coin, index) => {
+            if (this.character.isColliding(coin)) {
+                this.collectItem(coin, this.level.coins, index, this.coins);
+            }
+        });
+
+        // Kollision mit Flaschen prüfen
+        this.level.bottles.forEach((bottle, index) => {
+            if (this.character.isColliding(bottle)) {
+                this.collectItem(bottle, this.level.bottles, index, this.bottle);
+            }
+        });
     }
 
     checkThrowObjects() {
@@ -82,6 +96,14 @@ class World {
             let bottle = new ThrowableObject();
             bottle.throw(this.character.x + 40, this.character.y + 80);
             this.bottle.push(bottle);
+        }
+    }
+
+    collectItem(item, mapArray, index, inventoryArray) {
+        // Nur einsammeln, wenn weniger als 5 Items im Inventar sind
+        if (inventoryArray.length < this.maxItems) {
+            inventoryArray.push(item);   // Ins Inventar packen
+            mapArray.splice(index, 1);   // Aus der Welt entfernen
         }
     }
 
