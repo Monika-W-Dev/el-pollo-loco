@@ -2,11 +2,11 @@ class Level {
     enemies;
     clouds;
     backgroundObjects;
-    level_end_x = 2800;
     bottles;
     coins;
+    level_end_x = 2800;
 
-    constructor(enemies, clouds, backgroundObjects, bottles, coins){
+    constructor(enemies, clouds, backgroundObjects, bottles, coins) {
         this.enemies = enemies;
         this.clouds = clouds;
         this.backgroundObjects = backgroundObjects;

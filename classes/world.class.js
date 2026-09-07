@@ -9,8 +9,10 @@ class World {
     statusBar = new Statusbar();
     bottle = [];
     coins = [];
-    maxItem = 5;
+    throwableObjects = [];
+    maxItems = 5;
     bossReached = false;
+    canThrow = true; 
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -92,10 +94,14 @@ class World {
     }
 
     checkThrowObjects() {
-        if (this.keyboard.G && this.character.energy > 0) {
-            let bottle = new ThrowableObject();
-            bottle.throw(this.character.x + 40, this.character.y + 80);
-            this.bottle.push(bottle);
+        if (this.keyboard.G && this.character.energy > 0 && this.bottle.length > 0 && this.canThrow) {
+            let throwable = new ThrowableObject(this.character.x + 40, this.character.y + 80);
+            this.throwableObjects.push(throwable);
+            this.bottle.pop();
+            this.canThrow = false;
+            setTimeout(() => {
+                this.canThrow = true;
+            }, 800);
         }
     }
 
@@ -135,12 +141,13 @@ class World {
         this.addToMap(this.statusBar);
         this.ctx.translate(this.camera_x, 0);
 
+        this.addObjectsToMap(this.level.bottles);
+        this.addObjectsToMap(this.level.coins);
+        this.addObjectsToMap(this.throwableObjects);
+
         this.addObjectsToMap(this.level.enemies);
 
         this.addToMap(this.character);
-
-        this.addObjectsToMap(this.bottle);
-        this.addObjectsToMap(this.level.coins);
 
         this.ctx.translate(-this.camera_x, 0);
 
