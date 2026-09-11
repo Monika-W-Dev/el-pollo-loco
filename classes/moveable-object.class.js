@@ -3,6 +3,7 @@ class MoveableObject extends DrawableObject {
     speed;
     otherDirection = false;
     speedY = 0;
+    speedX = 0;
     acceleration = 1.2;
     energy = 100;
     lastHit = 0;
@@ -15,6 +16,12 @@ class MoveableObject extends DrawableObject {
                 this.speedY -= this.acceleration;
             } else {
                 this.speedY = 0;
+            }
+            if (Math.abs(this.speedX) > 0.1) {
+                this.x += this.speedX;
+                this.speedX *= 0.85; // Baut die Geschwindigkeit langsam ab (Reibung)
+            } else {
+                this.speedX = 0;
             }
         }, 1000 / 25);
     }
@@ -37,7 +44,6 @@ class MoveableObject extends DrawableObject {
 
     bounce() {
         this.speedY = 15;
-        // this.x += this.speed;
     }
     //#endregion
 
@@ -75,13 +81,20 @@ class MoveableObject extends DrawableObject {
             // this.gameOver();
         } else {
             this.lastHit = new Date().getTime();
+            this.bounce();
+
+            if (this.otherDirection) {
+                this.speedX = 12;
+            } else {
+                this.speedX = -12;
+            }
         }
     }
 
     isHurt() {
         let timepassed = new Date().getTime() - this.lastHit;
         timepassed = timepassed / 1000;
-        return timepassed < 1.4;
+        return timepassed < 1.2;
     }
 
     isDead() {

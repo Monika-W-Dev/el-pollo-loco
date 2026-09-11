@@ -129,31 +129,32 @@ class World {
     }
 
     //#region DRAW Objects
-    draw() {
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  draw() {
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-        this.ctx.translate(this.camera_x, 0);
-        this.addObjectsToMap(this.level.backgroundObjects);
+    let cameraX = Math.round(this.camera_x); // Lokale Variable erstellen
 
-        this.drawClouds();
+    this.ctx.translate(cameraX, 0); // Korrekt: nutze cameraX ohne "this."
+    this.addObjectsToMap(this.level.backgroundObjects);
 
-        this.ctx.translate(-this.camera_x, 0);
-        this.addToMap(this.statusBar);
-        this.ctx.translate(this.camera_x, 0);
+    this.drawClouds();
 
-        this.addObjectsToMap(this.level.bottles);
-        this.addObjectsToMap(this.level.coins);
-        this.addObjectsToMap(this.throwableObjects);
+    this.ctx.translate(-cameraX, 0); // Korrekt
+    this.addToMap(this.statusBar);
+    this.ctx.translate(cameraX, 0);  // Korrekt
 
-        this.addObjectsToMap(this.level.enemies);
+    this.addObjectsToMap(this.level.bottles);
+    this.addObjectsToMap(this.level.coins);
+    this.addObjectsToMap(this.throwableObjects);
 
-        this.addToMap(this.character);
+    this.addObjectsToMap(this.level.enemies);
 
-        this.ctx.translate(-this.camera_x, 0);
+    this.addToMap(this.character);
 
-        requestAnimationFrame(() => this.draw());
+    this.ctx.translate(-cameraX, 0); // Korrekt
 
-    }
+    requestAnimationFrame(() => this.draw());
+}
 
     addObjectsToMap(objects) {
         objects.forEach(object => {
@@ -199,18 +200,19 @@ class World {
     initBackground(numSegments) {
         const width = 719; // Breite eines einzelnen Hintergrund-Abschnitts
         const height = 480;
+        const drawWidth = width + 1;
 
         for (let i = -1; i < numSegments; i++) {
             let x = i * width;
             let imgIndex = (Math.abs(i) % 2 === 0) ? 1 : 2;
 
             this.level.backgroundObjects.push(
-                new BackgroundObjects('img/5_background/layers/air.png', x, 0, width, height)
+                new BackgroundObjects('img/5_background/layers/air.png', x, 0, drawWidth, height)
             );
             this.level.backgroundObjects.push(
-                new BackgroundObjects(`img/5_background/layers/3_third_layer/${imgIndex}.png`, x, 0, width, height),
-                new BackgroundObjects(`img/5_background/layers/2_second_layer/${imgIndex}.png`, x, 0, width, height),
-                new BackgroundObjects(`img/5_background/layers/1_first_layer/${imgIndex}.png`, x, 0, width, height)
+                new BackgroundObjects(`img/5_background/layers/3_third_layer/${imgIndex}.png`, x, 0, drawWidth, height),
+                new BackgroundObjects(`img/5_background/layers/2_second_layer/${imgIndex}.png`, x, 0, drawWidth, height),
+                new BackgroundObjects(`img/5_background/layers/1_first_layer/${imgIndex}.png`, x, 0, drawWidth, height)
             );
         }
     }
