@@ -7,7 +7,7 @@ class MoveableObject extends DrawableObject {
     acceleration = 1.2;
     energy = 100;
     lastHit = 0;
-
+   
 
     applyGravity() {
         setInterval(() => {

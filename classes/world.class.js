@@ -6,13 +6,15 @@ class World {
     canvas;
     keyboard;
     camera_x = 0;
-    statusBar = new Statusbar();
+    statusBarHealth = new Statusbar(Statusbar.IMAGES_HEALTH, 20, 0, 100);
+    statusBarCoins = new Statusbar(Statusbar.IMAGES_COINS, 20, 48, 0);
+    statusBarBottles = new Statusbar(Statusbar.IMAGES_BOTTLES, 20, 96, 0)
     bottle = [];
     coins = [];
     throwableObjects = [];
     maxItems = 5;
     bossReached = false;
-    canThrow = true; 
+    canThrow = true;
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -55,40 +57,29 @@ class World {
 
             if (this.character.isColliding(enemy) && !this.character.isDead()) {
                 this.character.hit();
-                this.statusBar.setPercentage(this.character.energy);
-            }
-        });
-        // this.level.enemies.forEach((enemy) => {
-        //     if (enemy.isDead()) {
-        //         return;
-        //     }
-        //     if (this.character.isCollidingFromAbove(enemy)) {
-        //         this.character.bounce();
-        //         enemy.kill();
-        //         // let i = this.level.enemies.indexOf(enemy);
-        //         // this.level.enemies[i].killed();
-        //         setTimeout(() => {
-        //             let i = this.level.enemies.indexOf(enemy);
-        //             if (i !== -1) {
-        //                 this.level.enemies.splice(i, 1);
-        //             }
-        //         }, 1000);
-        //     } else if (this.character.isColliding(enemy) && this.character.energy > 0) {
-        //         this.character.hit();
-        //         this.statusBar.setPercentage(this.character.energy);
-        //         console.log(this.character.energy);
-        //     }
-        // });
-        this.level.coins.forEach((coin, index) => {
-            if (this.character.isColliding(coin)) {
-                this.collectItem(coin, this.level.coins, index, this.coins);
+                this.statusBarHealth.setPercentage(this.character.energy);
             }
         });
 
-        // Kollision mit Flaschen prüfen
+        this.level.coins.forEach((coin, index) => {
+            if (this.character.isColliding(coin)) {
+                let coinCountBefore = this.coins.length;
+                this.collectItem(coin, this.level.coins, index, this.coins);
+                if (this.coins.length > coinCountBefore) {
+                    let percentage = (this.coins.length / this.maxItems) * 100;
+                    this.statusBarCoins.setPercentage(percentage);
+                }
+            }
+        });
+
         this.level.bottles.forEach((bottle, index) => {
             if (this.character.isColliding(bottle)) {
+                let bottlesCountBefore = this.bottle.length;
                 this.collectItem(bottle, this.level.bottles, index, this.bottle);
+                if (this.bottle.length > bottlesCountBefore) {
+                    let percentage = (this.bottle.length / this.maxItems) * 100;
+                    this.statusBarBottles.setPercentage(percentage);
+                }
             }
         });
     }
@@ -98,6 +89,8 @@ class World {
             let throwable = new ThrowableObject(this.character.x + 40, this.character.y + 80);
             this.throwableObjects.push(throwable);
             this.bottle.pop();
+            let percentage = (this.bottle.length / this.maxItems) * 100;
+            this.statusBarBottles.setPercentage(percentage);
             this.canThrow = false;
             setTimeout(() => {
                 this.canThrow = true;
@@ -129,32 +122,34 @@ class World {
     }
 
     //#region DRAW Objects
-  draw() {
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-    let cameraX = Math.round(this.camera_x); // Lokale Variable erstellen
+        let cameraX = Math.round(this.camera_x);
 
-    this.ctx.translate(cameraX, 0); // Korrekt: nutze cameraX ohne "this."
-    this.addObjectsToMap(this.level.backgroundObjects);
+        this.ctx.translate(cameraX, 0);
+        this.addObjectsToMap(this.level.backgroundObjects);
 
-    this.drawClouds();
+        this.drawClouds();
 
-    this.ctx.translate(-cameraX, 0); // Korrekt
-    this.addToMap(this.statusBar);
-    this.ctx.translate(cameraX, 0);  // Korrekt
+        this.ctx.translate(-cameraX, 0);
+        this.addToMap(this.statusBarHealth);
+        this.addToMap(this.statusBarCoins);
+        this.addToMap(this.statusBarBottles);
+        this.ctx.translate(cameraX, 0);
 
-    this.addObjectsToMap(this.level.bottles);
-    this.addObjectsToMap(this.level.coins);
-    this.addObjectsToMap(this.throwableObjects);
+        this.addObjectsToMap(this.level.bottles);
+        this.addObjectsToMap(this.level.coins);
+        this.addObjectsToMap(this.throwableObjects);
 
-    this.addObjectsToMap(this.level.enemies);
+        this.addObjectsToMap(this.level.enemies);
 
-    this.addToMap(this.character);
+        this.addToMap(this.character);
 
-    this.ctx.translate(-cameraX, 0); // Korrekt
+        this.ctx.translate(-cameraX, 0); // Korrekt
 
-    requestAnimationFrame(() => this.draw());
-}
+        requestAnimationFrame(() => this.draw());
+    }
 
     addObjectsToMap(objects) {
         objects.forEach(object => {
