@@ -40,48 +40,98 @@ class World {
     }
 
     checkCollisions() {
+        this.checkEnemyCollisions();
+        this.checkCoinCollisions();
+        this.checkBottleCollisions();
+        this.checkThrowableCollisions();
+        this.checkEndbossReached();
+    }
+
+    checkEnemyCollisions() {
         this.level.enemies.forEach((enemy) => {
             if (enemy.isDead()) return;
-
-            if (this.character.isCollidingFromAbove(enemy)) {
-                this.character.bounce();
-                enemy.kill();
-
-                setTimeout(() => {
-                    let i = this.level.enemies.indexOf(enemy);
-                    if (i !== -1) this.level.enemies.splice(i, 1);
-                }, 1000);
-
-                return;
-            }
-
-            if (this.character.isColliding(enemy) && !this.character.isDead()) {
-                this.character.hit();
-                this.statusBarHealth.setPercentage(this.character.energy);
-            }
+            if (this.handleAboveCollision(enemy)) return;
+            this.handleNormalEnemyCollision(enemy);
         });
+    }
 
+    handleAboveCollision(enemy) {
+        if (this.character.isCollidingFromAbove(enemy)) {
+            this.character.bounce();
+            enemy.kill();
+            setTimeout(() => {
+                let i = this.level.enemies.indexOf(enemy);
+                if (i !== -1) this.level.enemies.splice(i, 1);
+            }, 1000);
+            return true;
+        }
+        return false;
+    }
+
+    handleNormalEnemyCollision(enemy) {
+        if (this.character.isColliding(enemy) && !this.character.isDead()) {
+            this.character.hit();
+            this.statusBarHealth.setPercentage(this.character.energy);
+        }
+    }
+
+    checkCoinCollisions() {
         this.level.coins.forEach((coin, index) => {
             if (this.character.isColliding(coin)) {
-                let coinCountBefore = this.coins.length;
+                let before = this.coins.length;
                 this.collectItem(coin, this.level.coins, index, this.coins);
-                if (this.coins.length > coinCountBefore) {
-                    let percentage = (this.coins.length / this.maxItems) * 100;
-                    this.statusBarCoins.setPercentage(percentage);
+                if (this.coins.length > before) {
+                    let p = (this.coins.length / this.maxItems) * 100;
+                    this.statusBarCoins.setPercentage(p);
                 }
             }
         });
+    }
 
+    checkBottleCollisions() {
         this.level.bottles.forEach((bottle, index) => {
             if (this.character.isColliding(bottle)) {
-                let bottlesCountBefore = this.bottle.length;
+                let before = this.bottle.length;
                 this.collectItem(bottle, this.level.bottles, index, this.bottle);
-                if (this.bottle.length > bottlesCountBefore) {
-                    let percentage = (this.bottle.length / this.maxItems) * 100;
-                    this.statusBarBottles.setPercentage(percentage);
+                if (this.bottle.length > before) {
+                    let p = (this.bottle.length / this.maxItems) * 100;
+                    this.statusBarBottles.setPercentage(p);
                 }
             }
         });
+    }
+
+    checkThrowableCollisions() {
+        this.throwableObjects.forEach((bottle, bIndex) => {
+            this.checkBottleEndbossCollision(bottle, bIndex);
+            this.checkBottleNormalEnemyCollision(bottle, bIndex);
+        });
+    }
+
+    checkBottleEndbossCollision(bottle, bIndex) {
+        if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead()) {
+            this.endboss.hit();
+            this.endbossBar.setPercentage(this.endboss.energy);
+            this.throwableObjects.splice(bIndex, 1);
+        }
+    }
+
+    checkBottleNormalEnemyCollision(bottle, bIndex) {
+        this.level.enemies.forEach((enemy) => {
+            if (enemy.isColliding(bottle) && !enemy.isDead()) {
+                enemy.kill();
+                this.throwableObjects.splice(bIndex, 1);
+            }
+        });
+    }
+
+    checkEndbossReached() {
+        // Wenn der Charakter x >= 1800 erreicht UND der Endboss noch keinen Kontakt hatte
+        if (this.character.x >= 1800 && this.endboss && !this.endboss.hadFirstContact) {
+            this.endboss.hadFirstContact = true;
+            this.endboss.showEndbossBar();
+            this.level.clouds.forEach(cloud => cloud.bossReached = true);
+        }
     }
 
     checkThrowObjects() {
@@ -89,14 +139,71 @@ class World {
             let throwable = new ThrowableObject(this.character.x + 40, this.character.y + 80);
             this.throwableObjects.push(throwable);
             this.bottle.pop();
-            let percentage = (this.bottle.length / this.maxItems) * 100;
-            this.statusBarBottles.setPercentage(percentage);
+            let p = (this.bottle.length / this.maxItems) * 100;
+            this.statusBarBottles.setPercentage(p);
             this.canThrow = false;
-            setTimeout(() => {
-                this.canThrow = true;
-            }, 800);
+            setTimeout(() => { this.canThrow = true; }, 800);
         }
     }
+
+    // checkCollisions() {
+    //     this.level.enemies.forEach((enemy) => {
+    //         if (enemy.isDead()) return;
+
+    //         if (this.character.isCollidingFromAbove(enemy)) {
+    //             this.character.bounce();
+    //             enemy.kill();
+
+    //             setTimeout(() => {
+    //                 let i = this.level.enemies.indexOf(enemy);
+    //                 if (i !== -1) this.level.enemies.splice(i, 1);
+    //             }, 1000);
+
+    //             return;
+    //         }
+
+    //         if (this.character.isColliding(enemy) && !this.character.isDead()) {
+    //             this.character.hit();
+    //             this.statusBarHealth.setPercentage(this.character.energy);
+    //         }
+    //     });
+
+    //     this.level.coins.forEach((coin, index) => {
+    //         if (this.character.isColliding(coin)) {
+    //             let coinCountBefore = this.coins.length;
+    //             this.collectItem(coin, this.level.coins, index, this.coins);
+    //             if (this.coins.length > coinCountBefore) {
+    //                 let percentage = (this.coins.length / this.maxItems) * 100;
+    //                 this.statusBarCoins.setPercentage(percentage);
+    //             }
+    //         }
+    //     });
+
+    //     this.level.bottles.forEach((bottle, index) => {
+    //         if (this.character.isColliding(bottle)) {
+    //             let bottlesCountBefore = this.bottle.length;
+    //             this.collectItem(bottle, this.level.bottles, index, this.bottle);
+    //             if (this.bottle.length > bottlesCountBefore) {
+    //                 let percentage = (this.bottle.length / this.maxItems) * 100;
+    //                 this.statusBarBottles.setPercentage(percentage);
+    //             }
+    //         }
+    //     });
+    // }
+
+    // checkThrowObjects() {
+    //     if (this.keyboard.G && this.character.energy > 0 && this.bottle.length > 0 && this.canThrow) {
+    //         let throwable = new ThrowableObject(this.character.x + 40, this.character.y + 80);
+    //         this.throwableObjects.push(throwable);
+    //         this.bottle.pop();
+    //         let percentage = (this.bottle.length / this.maxItems) * 100;
+    //         this.statusBarBottles.setPercentage(percentage);
+    //         this.canThrow = false;
+    //         setTimeout(() => {
+    //             this.canThrow = true;
+    //         }, 800);
+    //     }
+    // }
 
     collectItem(item, mapArray, index, inventoryArray) {
         // Nur einsammeln, wenn weniger als 5 Items im Inventar sind
@@ -106,11 +213,11 @@ class World {
         }
     }
 
-    checkEndbossReached() {
-        if (this.character.x >= 1800) {
-            this.level.clouds.forEach(cloud => cloud.bossReached = true);
-        }
-    }
+    // checkEndbossReached() {
+    //     if (this.character.x >= 1800) {
+    //         this.level.clouds.forEach(cloud => cloud.bossReached = true);
+    //     }
+    // }
 
     //#endregion
 

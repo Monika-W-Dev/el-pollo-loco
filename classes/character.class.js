@@ -168,6 +168,14 @@ class Character extends MoveableObject {
         }, 200);
     }
 
+    hitByBoss() {
+        this.energy -= 20;
+        if (this.energy < 0) {
+            this.energy = 0;
+        } else {
+            this.lastHit = new Date().getTime();
+        }
+    }
 
 }
 
