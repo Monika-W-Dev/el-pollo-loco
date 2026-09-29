@@ -4,6 +4,7 @@ class Clouds extends MoveableObject {
     speed = 0.15;
     brightness = 100;
     targetBrightness = 30;
+    bossReached = false;
 
     constructor() {
         super().loadImage('img/5_background/layers/4_clouds/1.png');

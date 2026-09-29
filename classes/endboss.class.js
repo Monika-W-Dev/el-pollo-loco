@@ -3,7 +3,8 @@ class Endboss extends MoveableObject {
     height = 360;
     width = 280;
     energy = 100;
-    hadFirstContact = false;
+    bossState = 'waiting';
+
 
     offset = {
         top: 120,
@@ -63,7 +64,7 @@ class Endboss extends MoveableObject {
         this.loadImages(this.IMAGES_HURT);
         this.loadImages(this.IMAGES_DEAD);
 
-        this.x = 2500; // Startet rechts außerhalb des Bildes
+        this.x = 2500;
         this.animate();
     }
 
@@ -71,15 +72,14 @@ class Endboss extends MoveableObject {
         this.energy -= 20;
         if (this.energy < 0) {
             this.energy = 0;
-        } else {
-            this.lastHit = new Date().getTime();
         }
+        this.lastHit = new Date().getTime();
     }
 
     isHurt() {
         let timepassed = new Date().getTime() - this.lastHit;
         timepassed = timepassed / 1000;
-        return timepassed < 0.5; // Verkürzt auf 0.5 Sekunden, damit er schneller wieder reagiert
+        return timepassed < 1.2;
     }
 
     isDead() {
@@ -87,64 +87,63 @@ class Endboss extends MoveableObject {
     }
 
     animate() {
-        let i = 0;
-
-        // 1. Animations-Loop
+        // 1. Animations-Loop (Bilder tauschen basierend auf dem Zustand)
         setInterval(() => {
-            if (this.isDead()) {
-                this.playAnimation(this.IMAGES_DEAD);
-                return;
-            }
-
-            // NEU: Wenn er gerade getroffen wurde, spiele Hurt-Animation!
             if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
             }
-            else if (this.hadFirstContact) {
-                if (i > 10 && i < 25) {
-                    this.playAnimation(this.IMAGES_ATTACK);
-                } else {
-                    this.playAnimation(this.IMAGES_WALKING);
-                }
-            } else {
-                if (i < 8) {
-                    this.playAnimation(this.IMAGES_ALERT);
-                }
+            else if (this.isDead()) {
+                this.playAnimation(this.IMAGES_DEAD);
+            }
+            else if (this.bossState === 'entering') {
+                this.playAnimation(this.IMAGES_WALKING);
+                this.otherDirection = false;
+            }
+            else if (this.bossState === 'attacking_forward') {
+                this.playAnimation(this.IMAGES_ATTACK);
+                this.otherDirection = false;
+            }
+            else if (this.bossState === 'returning') {
+                this.playAnimation(this.IMAGES_WALKING);
+                this.otherDirection = true;
+            }
+            else {
+                this.playAnimation(this.IMAGES_ALERT);
             }
         }, 200);
 
-        // 2. Bewegungs- und Logik-Loop
-        // 2. Bewegungs- und Logik-Loop
+
+        // 2. Bewegungs-Loop (Logik und Koordinaten)
         setInterval(() => {
-            if (this.hadFirstContact && !this.isDead()) {
-                // 1. Phase: Er läuft von rechts (2500) in den Bildschirm rein bis 2240
-                if (this.x > 2240) {
+            // Auslöser: Startet den Endboss, wenn x >= 1800
+            if (this.bossState === 'waiting' && window.world && window.world.character.x >= 1800) {
+                this.bossState = 'entering';
+            }
+
+            if (!this.isDead()) {
+                // Phase 1: Reinlaufen bis x = 2400
+                if (this.bossState === 'entering') {
                     this.x -= 5;
+                    if (this.x <= 2400) {
+                        this.bossState = 'attacking_forward'; // Sobald er bei 2400 ist, greift er an
+                    }
                 }
-                // 2. Phase: Sobald er an Position 2240 ist, greift er den Spieler an (läuft z.B. auf ihn zu oder pendelt)
-                else {
-                    // Beispiel: Er läuft stetig ein Stück auf den Character zu (oder zieht sich zurück)
-                    // Wenn der Character links vom Boss ist, läuft der Boss nach links:
-                    if (world && world.character) {
-                        if (this.x > world.character.x + 100) {
-                            this.x -= 2; // Geht auf den Spieler zu
-                            this.otherDirection = false;
-                        } else if (this.x < world.character.x - 100) {
-                            this.x += 2; // Geht zurück
-                            this.otherDirection = true;
-                        }
+                // Phase 2: Angriffs-Sprint nach links (ca. 300px)
+                else if (this.bossState === 'attacking_forward') {
+                    this.x -= 4; // Boss sprintet nach vorne
+                    if (this.x <= 2100) { // 2400 - 300 = 2100 -> Ziel erreicht
+                        this.bossState = 'returning'; // Dreht um
+                    }
+                }
+                // Phase 3: Zurückgehen zur Startposition 2400
+                else if (this.bossState === 'returning') {
+                    this.x += 2; // Boss geht etwas langsamer wieder zurück
+                    if (this.x >= 2400) {
+                        this.bossState = 'attacking_forward'; // Bei 2400 startet er den nächsten Angriff
                     }
                 }
             }
         }, 1000 / 60);
     }
 
-
-
-    showEndbossBar() {
-        let endbossBar = document.getElementById('endboss-bar');
-        if (endbossBar) {
-            endbossBar.style.display = 'block'; // Erzwingt das Einblenden
-        }
-    }
 }

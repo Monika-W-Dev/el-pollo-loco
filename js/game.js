@@ -2,10 +2,12 @@ let canvas;
 let world;
 let keyboard = new Keyboard();
 
-function init () {
+function init() {
     canvas = document.getElementById("canvas");
     world = new World(canvas, keyboard);
-  
+
+    window.world = world;
+
     console.log("My Character is: ", world.character);
     console.log("My Enemies are: ", world.level.enemies);
 }
