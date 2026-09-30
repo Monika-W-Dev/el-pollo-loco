@@ -69,14 +69,26 @@ class Endboss extends MoveableObject {
         this.animate();
     }
 
+    // hit() {
+    //     this.energy -= 20;
+    //     if (this.energy < 0) {
+    //         this.energy = 0;
+    //     }
+    //     this.lastHit = new Date().getTime();
+    // }
     hit() {
+        // Wenn er gerade schon hurt/unverwundbar ist, brich sofort ab!
+        if (this.isHurt()) {
+            return;
+        }
+
         this.energy -= 20;
         if (this.energy < 0) {
             this.energy = 0;
         }
-        this.lastHit = new Date().getTime();
+        this.lastHit = new Date().getTime(); // Neuer Zeitstempel für den Cooldown
     }
-
+    
     isHurt() {
         let timepassed = new Date().getTime() - this.lastHit;
         timepassed = timepassed / 1000;
@@ -90,7 +102,7 @@ class Endboss extends MoveableObject {
     animate() {
         // 1. Animations-Loop (Bilder tauschen basierend auf dem Zustand)
         setInterval(() => {
-         if (this.isHurt()) {
+            if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
             }
             else if (this.isDead()) {
@@ -116,7 +128,7 @@ class Endboss extends MoveableObject {
 
             // WICHTIG: Solange er tot ist ODER gerade getroffen wurde (Hurt), bewegt er sich nicht!
             if (!this.isDead() && !this.isHurt()) {
-                
+
                 // Phase 1: Reinlaufen bis x = 2400
                 if (this.bossState === 'entering') {
                     this.x -= 5;

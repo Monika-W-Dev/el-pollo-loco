@@ -113,8 +113,18 @@ class World {
         });
     }
 
+    // checkBottleEndbossCollision(bottle, bIndex) {
+    //     if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead()) {
+    //         this.endboss.hit();
+    //         this.statusBarEndboss.setPercentage(this.endboss.energy);
+
+    //         this.throwableObjects.splice(bIndex, 1);
+    //     }
+    // }
+
     checkBottleEndbossCollision(bottle, bIndex) {
-        if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead()) {
+        // WICHTIG: Nur treffen, wenn er nicht tot UND nicht gerade hurt (in der unverwundbaren Phase) ist!
+        if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead() && !this.endboss.isHurt()) {
             this.endboss.hit();
             this.statusBarEndboss.setPercentage(this.endboss.energy);
 
