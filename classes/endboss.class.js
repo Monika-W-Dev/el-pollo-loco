@@ -65,6 +65,7 @@ class Endboss extends MoveableObject {
         this.loadImages(this.IMAGES_DEAD);
 
         this.x = 2500;
+        this.lastHit = 0;
         this.animate();
     }
 
@@ -89,29 +90,22 @@ class Endboss extends MoveableObject {
     animate() {
         // 1. Animations-Loop (Bilder tauschen basierend auf dem Zustand)
         setInterval(() => {
-            if (this.isHurt()) {
+         if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
             }
             else if (this.isDead()) {
                 this.playAnimation(this.IMAGES_DEAD);
             }
-            else if (this.bossState === 'entering') {
-                this.playAnimation(this.IMAGES_WALKING);
-                this.otherDirection = false;
-            }
-            else if (this.bossState === 'attacking_forward') {
+            else if (this.bossState === 'attacking_forward' && !this.isDead()) {
                 this.playAnimation(this.IMAGES_ATTACK);
-                this.otherDirection = false;
             }
-            else if (this.bossState === 'returning') {
+            else if (this.bossState === 'entering' || this.bossState === 'returning') {
                 this.playAnimation(this.IMAGES_WALKING);
-                this.otherDirection = true;
             }
             else {
                 this.playAnimation(this.IMAGES_ALERT);
             }
         }, 200);
-
 
         // 2. Bewegungs-Loop (Logik und Koordinaten)
         setInterval(() => {
@@ -120,30 +114,31 @@ class Endboss extends MoveableObject {
                 this.bossState = 'entering';
             }
 
-            if (!this.isDead()) {
+            // WICHTIG: Solange er tot ist ODER gerade getroffen wurde (Hurt), bewegt er sich nicht!
+            if (!this.isDead() && !this.isHurt()) {
+                
                 // Phase 1: Reinlaufen bis x = 2400
                 if (this.bossState === 'entering') {
                     this.x -= 5;
                     if (this.x <= 2400) {
-                        this.bossState = 'attacking_forward'; // Sobald er bei 2400 ist, greift er an
+                        this.bossState = 'attacking_forward';
                     }
                 }
-                // Phase 2: Angriffs-Sprint nach links (ca. 300px)
+                // Phase 2: Angriffs-Sprint nach links
                 else if (this.bossState === 'attacking_forward') {
-                    this.x -= 4; // Boss sprintet nach vorne
-                    if (this.x <= 2100) { // 2400 - 300 = 2100 -> Ziel erreicht
-                        this.bossState = 'returning'; // Dreht um
+                    this.x -= 4;
+                    if (this.x <= 2100) {
+                        this.bossState = 'returning';
                     }
                 }
                 // Phase 3: Zurückgehen zur Startposition 2400
                 else if (this.bossState === 'returning') {
-                    this.x += 2; // Boss geht etwas langsamer wieder zurück
+                    this.x += 2;
                     if (this.x >= 2400) {
-                        this.bossState = 'attacking_forward'; // Bei 2400 startet er den nächsten Angriff
+                        this.bossState = 'attacking_forward';
                     }
                 }
             }
         }, 1000 / 60);
     }
-
 }

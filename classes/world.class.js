@@ -14,7 +14,7 @@ class World {
     coins = [];
     throwableObjects = [];
     maxItems = 5;
-    endboss = new Endboss();
+    // endboss = new Endboss();
     // bossReached = false;
     canThrow = true;
 
@@ -45,13 +45,17 @@ class World {
         this.checkEnemyCollisions();
         this.checkCoinCollisions();
         this.checkBottleCollisions();
-        this.checkThrowableCollisions()
+        this.checkThrowableCollisions();
+        this.checkEndbossCharacterCollision();
     }
 
     checkEnemyCollisions() {
         this.level.enemies.forEach((enemy) => {
             if (enemy.isDead()) return;
-            if (this.handleAboveCollision(enemy)) return;
+            if (!(enemy instanceof Endboss)) {
+                if (this.handleAboveCollision(enemy)) return;
+            }
+
             this.handleNormalEnemyCollision(enemy);
         });
     }
@@ -113,7 +117,15 @@ class World {
         if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead()) {
             this.endboss.hit();
             this.statusBarEndboss.setPercentage(this.endboss.energy);
+
             this.throwableObjects.splice(bIndex, 1);
+        }
+    }
+
+    checkEndbossCharacterCollision() {
+        if (this.endboss && this.character.isColliding(this.endboss) && !this.character.isDead() && !this.endboss.isDead()) {
+            this.character.hitByBoss(); // Zieht beim Charakter Energie ab (z.B. 20)
+            this.statusBarHealth.setPercentage(this.character.energy); // Aktualisiert die Gesundheitsleiste des Charakters
         }
     }
 
@@ -135,17 +147,39 @@ class World {
     //     }
     // }
 
+    // checkEndbossReached() {
+    //     // // Finde den Endboss im Level, falls noch nicht geschehen
+    //     // if (!this.endboss) {
+    //     //     this.endboss = this.level.enemies.find(e => e instanceof Endboss);
+    //     // }
+
+    //     // Wenn der Charakter x >= 1800 erreicht UND der Endboss wartet
+    //     if (this.character.x >= 1800) {
+    //         //  if (this.character.x >= 1800 && this.endboss && this.endboss.bossState === 'waiting') {
+
+    //         this.endboss.bossState = 'entering';
+    //         this.level.clouds.forEach(cloud => cloud.bossReached = true);
+    //     }
+    // }
+
     checkEndbossReached() {
         // Finde den Endboss im Level, falls noch nicht geschehen
         if (!this.endboss) {
             this.endboss = this.level.enemies.find(e => e instanceof Endboss);
         }
 
-        // Wenn der Charakter x >= 1800 erreicht UND der Endboss wartet
-        if (this.character.x >= 1800 && this.endboss && this.endboss.bossState === 'waiting') {
+        // Wenn kein Endboss im Level existiert, abbrechen
+        if (!this.endboss) return;
+        if (this.character.x >= 1800 && !this.cloudAnimationTriggered) {
             this.endboss.bossState = 'entering';
+            this.cloudAnimationTriggered = true; // Auf true setzen, damit es nur 1x passiert
             this.level.clouds.forEach(cloud => cloud.bossReached = true);
         }
+        // Wenn der Charakter x >= 1800 erreicht UND der Endboss noch wartet
+        // if (this.character.x >= 1800 && this.endboss.bossState === 'waiting') {
+        //     this.endboss.bossState = 'entering';
+        //     this.level.clouds.forEach(cloud => cloud.bossReached = true);
+        // }
     }
 
     checkThrowObjects() {
@@ -257,7 +291,7 @@ class World {
         this.addToMap(this.statusBarHealth);
         this.addToMap(this.statusBarCoins);
         this.addToMap(this.statusBarBottles);
-      if (this.endboss && this.endboss.bossState !== 'waiting') {
+        if (this.endboss && this.endboss.bossState !== 'waiting') {
             this.addToMap(this.statusBarEndboss);
         }
         this.ctx.translate(cameraX, 0);
