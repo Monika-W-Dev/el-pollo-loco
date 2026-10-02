@@ -99,21 +99,21 @@ class Endboss extends MoveableObject {
         return this.energy == 0;
     }
 
-    animate() {
+animate() {
         // 1. Animations-Loop (Bilder tauschen basierend auf dem Zustand)
         setInterval(() => {
-            if (this.isHurt()) {
-                this.playAnimation(this.IMAGES_HURT);
-            }
-            else if (this.isDead()) {
+            if (this.isDead()) {
                 this.playAnimation(this.IMAGES_DEAD);
-            }
-            else if (this.bossState === 'attacking_forward' && !this.isDead()) {
+            } 
+            else if (this.isHurt()) {
+                this.playAnimation(this.IMAGES_HURT);
+            } 
+            else if (this.bossState === 'attacking_forward') {
                 this.playAnimation(this.IMAGES_ATTACK);
-            }
+            } 
             else if (this.bossState === 'entering' || this.bossState === 'returning') {
                 this.playAnimation(this.IMAGES_WALKING);
-            }
+            } 
             else {
                 this.playAnimation(this.IMAGES_ALERT);
             }
@@ -132,6 +132,7 @@ class Endboss extends MoveableObject {
                 // Phase 1: Reinlaufen bis x = 2400
                 if (this.bossState === 'entering') {
                     this.x -= 5;
+                    this.otherDirection = false;
                     if (this.x <= 2400) {
                         this.bossState = 'attacking_forward';
                     }
@@ -139,6 +140,7 @@ class Endboss extends MoveableObject {
                 // Phase 2: Angriffs-Sprint nach links
                 else if (this.bossState === 'attacking_forward') {
                     this.x -= 4;
+                    this.otherDirection = false;
                     if (this.x <= 2100) {
                         this.bossState = 'returning';
                     }
@@ -146,6 +148,7 @@ class Endboss extends MoveableObject {
                 // Phase 3: Zurückgehen zur Startposition 2400
                 else if (this.bossState === 'returning') {
                     this.x += 2;
+                    this.otherDirection = true;
                     if (this.x >= 2400) {
                         this.bossState = 'attacking_forward';
                     }

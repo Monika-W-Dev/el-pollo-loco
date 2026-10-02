@@ -14,7 +14,7 @@ class World {
     coins = [];
     throwableObjects = [];
     maxItems = 5;
-    // endboss = new Endboss();
+    endboss;
     // bossReached = false;
     canThrow = true;
 
@@ -22,6 +22,7 @@ class World {
         this.ctx = canvas.getContext("2d");
         this.canvas = canvas;
         this.keyboard = keyboard;
+        this.endboss = this.level.enemies.find(e => e instanceof Endboss);
         this.draw();
         this.setWorld();
         this.initBackground(10);
@@ -141,6 +142,9 @@ class World {
 
     checkBottleNormalEnemyCollision(bottle, bIndex) {
         this.level.enemies.forEach((enemy) => {
+            // WICHTIG: Endboss hier komplett überspringen!
+            if (enemy instanceof Endboss) return;
+
             if (enemy.isColliding(bottle) && !enemy.isDead()) {
                 enemy.kill();
                 this.throwableObjects.splice(bIndex, 1);
