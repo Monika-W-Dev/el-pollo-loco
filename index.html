@@ -7,6 +7,7 @@
     <title>El Pollo Loco</title>
 
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="/img/El_pollo_loco_favicon.png">
 
     <script src="/classes/drawable-object.class.js"></script>
     <script src="/classes/moveable-object.class.js"></script>
@@ -30,9 +31,11 @@
 <body onload="init()">
     <h1>El Pollo Loco</h1>
 
-    <canvas id="canvas" width="720" height="480">
+    <div id="start-screen">
+        <button id="start-btn" onclick="startGame()">Start Game</button>
+    </div>
 
-    </canvas>
+    <canvas id="canvas" width="720" height="480" style="display: none;"></canvas>
 
 </body>
 

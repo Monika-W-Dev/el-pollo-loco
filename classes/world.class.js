@@ -9,7 +9,7 @@ class World {
     statusBarHealth = new Statusbar(Statusbar.IMAGES_HEALTH, 20, 0, 100);
     statusBarCoins = new Statusbar(Statusbar.IMAGES_COINS, 20, 48, 0);
     statusBarBottles = new Statusbar(Statusbar.IMAGES_BOTTLES, 20, 96, 0);
-    statusBarEndboss = new Statusbar(Statusbar.IMAGES_ENDBOSS, 500, 20, 100);
+    statusBarEndboss = new Statusbar(Statusbar.IMAGES_ENDBOSS, 500, 12, 100);
     bottle = [];
     coins = [];
     throwableObjects = [];

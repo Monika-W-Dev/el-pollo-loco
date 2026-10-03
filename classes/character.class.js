@@ -119,10 +119,10 @@ class Character extends MoveableObject {
 
     // }
 
-    animate() {
+ animate() {
         this.setMovementLoop();
-        this.setFastAnimationLoop();
-        this.setSlowAnimationLoop();
+        this.setAnimationLoop();
+        this.setJumpAnimationLoop(); // Neuer, eigener Loop für den Sprung
     }
 
     setMovementLoop() {
@@ -142,32 +142,28 @@ class Character extends MoveableObject {
         }, 1000 / 60);
     }
 
-    setFastAnimationLoop() {
+setAnimationLoop() {
         setInterval(() => {
             if (this.isDead()) {
                 this.playAnimation(this.IMAGES_DEAD);
             } else if (this.isHurt()) {
                 this.playAnimation(this.IMAGES_HURT);
-            } else if (this.world.keyboard.RIGHT || this.world.keyboard.LEFT) {
-                this.playAnimation(this.IMAGES_WALKING);
+            } else if ((this.world.keyboard.RIGHT || this.world.keyboard.LEFT) && !this.isAboveGround()) {
+                this.playAnimation(this.IMAGES_WALKING); // Läuft nur am Boden!
+            } else if (!this.isAboveGround()) {
+                this.playAnimation(this.IMAGES_IDLE);
             }
         }, 100);
     }
 
-    setSlowAnimationLoop() {
+    setJumpAnimationLoop() {
         setInterval(() => {
-            let isMoving = this.world.keyboard.RIGHT || this.world.keyboard.LEFT;
-
-            if (!this.isDead() && !this.isHurt() && !isMoving) {
-                if (this.isAboveGround()) {
-                    this.playAnimation(this.IMAGES_JUMPING);
-                } else {
-                    this.playAnimation(this.IMAGES_IDLE);
-                }
+            if (!this.isDead() && !this.isHurt() && this.isAboveGround()) {
+                this.playAnimation(this.IMAGES_JUMPING); // Kümmert sich im Flug ganz allein darum
             }
-        }, 200);
+        }, 220); // Schaltet die Sprungbilder gemütlicher (180ms) durch
     }
-
+    
     hitByBoss() {
          if (this.isHurt()) {
             return;

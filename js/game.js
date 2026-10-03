@@ -3,9 +3,20 @@ let world;
 let keyboard = new Keyboard();
 
 function init() {
-    canvas = document.getElementById("canvas");
-    world = new World(canvas, keyboard);
+    
+    console.log("Seite geladen. Warte auf Start...");
+}
 
+function startGame() {
+    // 1. Startbildschirm ausblenden
+    document.getElementById('start-screen').style.display = 'none';
+
+    // 2. Canvas sichtbar machen
+    canvas = document.getElementById("canvas");
+    canvas.style.display = 'block';
+
+    // 3. Erst JETZT wird das Spiel / die Welt erzeugt!
+    world = new World(canvas, keyboard);
     window.world = world;
 
     console.log("My Character is: ", world.character);
