@@ -1,6 +1,7 @@
 let canvas;
 let world;
 let keyboard = new Keyboard();
+let gameContainer = document.getElementById('game-container')
 
 function init() {
     
@@ -108,7 +109,7 @@ function toggleFullscreen() {
     }
 }
 
-// Lauscht darauf, ob sich der Vollbildstatus ändert (z.B. auch wenn der Nutzer "ESC" drückt)
+
 document.addEventListener("fullscreenchange", () => {
     let btn = document.getElementById("fullscreen-btn");
     
@@ -120,3 +121,21 @@ document.addEventListener("fullscreenchange", () => {
         btn.innerHTML = "⛶"; 
     }
 });
+
+gameContainer.addEventListener('click', (event) => {
+    if (event.target.id === 'imprint') {
+        openDialog('imprint-dialog');
+    } else if (event.target.id === 'instruction') {
+        openDialog('instruction-dialog');
+    }
+});
+
+function openDialog(dialogId) {
+    let dialogRef = document.getElementById(dialogId);
+    dialogRef.showModal();
+}
+
+function closeDialog(dialogId) {
+    let dialogRef = document.getElementById(dialogId);
+    dialogRef.close();
+}

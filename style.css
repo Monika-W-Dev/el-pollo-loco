@@ -27,10 +27,11 @@ h1 {
     background-size: 720px 480px;
     background-position: center;
     background-repeat: no-repeat;
-    
+
     display: flex;
     flex-direction: column;
-    justify-content: center; /* Zentriert den Start-Button exakt */
+    justify-content: center;
+    /* Zentriert den Start-Button exakt */
     align-items: center;
     z-index: 2;
 }
@@ -44,7 +45,7 @@ h1 {
     border-radius: 10px;
     font-weight: bold;
     color: white;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 canvas {
@@ -62,27 +63,31 @@ canvas {
     left: 0;
     width: 100%;
     box-sizing: border-box;
-    padding: 15px 20px; /* Abstand zum Rand */
-    
+    padding: 15px 20px;
+    /* Abstand zum Rand */
+
     display: grid;
-    grid-template-columns: 1fr auto 1fr; /* Links, Mitte, Rechts perfekt ausbalanciert */
+    grid-template-columns: 1fr auto 1fr;
+    /* Links, Mitte, Rechts perfekt ausbalanciert */
     align-items: center;
-    z-index: 10; /* Liegt über Canvas und Startscreen */
+    z-index: 10;
+    /* Liegt über Canvas und Startscreen */
 }
 
-/* Platzierung im Grid */
-#home-btn, #imprint {
-    grid-column: 1; /* Gehört immer in die linke Spalte */
+
+#home-btn,
+#imprint {
+    grid-column: 1;
     justify-self: start;
 }
 
 #instruction {
-    grid-column: 2; /* Gehört immer in die mittlere Spalte */
+    grid-column: 2;
     justify-self: center;
 }
 
 #fullscreen-btn {
-    grid-column: 3; /* Gehört immer in die rechte Spalte */
+    grid-column: 3;
     justify-self: end;
 }
 
@@ -95,4 +100,56 @@ canvas {
     border-radius: 8px;
     color: white;
     font-weight: bold;
+}
+
+/* Styling für das native <dialog>-Element */
+dialog {
+    background-color: #ffffff;
+    border: 3px solid rgb(228, 58, 0); /* Gleicher Orangeton wie deine Buttons */
+    border-radius: 14px;
+    padding: 25px;
+    width: 85%;
+    max-width: 550px;
+    max-height: 360px; /* Perfekt passend für deine 480px Spielhöhe */
+    overflow-y: auto; /* Macht den Inhalt scrollbar, falls er zu lang ist */
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+}
+
+/* Der dunkle Hintergrund hinter dem geöffneten Dialog (Modal-Backdrop) */
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(2px); /* Optional: Lässt den Hintergrund leicht verschwimmen */
+}
+
+/* Überschriften im Dialog im Spiele-Design */
+dialog h1, 
+dialog h2 {
+    color: rgb(228, 58, 0);
+    font-family: inherit;
+}
+
+dialog h1 {
+    font-size: 22px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 8px;
+    margin-top: 0;
+}
+
+dialog h2 {
+    font-size: 18px;
+    margin-top: 15px;
+}
+
+/* Fließtext im Dialog */
+dialog p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+}
+
+/* Links im Impressum lesbar machen */
+dialog a {
+    color: rgb(228, 58, 0);
+    word-break: break-all;
 }

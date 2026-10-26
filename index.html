@@ -25,14 +25,14 @@
     <script src="/classes/level.class.js"></script>
     <script src="/classes/endboss.class.js"></script>
     <script src="/levels/level1.js"></script>
-    <script src="/js/game.js"></script>
+    <script src="/js/game.js" defer></script>
 </head>
 
 <body onload="init()">
     <h1>El Pollo Loco</h1>
 
     <div id="game-container">
-        <!-- Startbildschirm -->
+
         <div id="start-screen">
             <div class="spacer"></div>
             <button id="start-btn" onclick="startGame()">Start Game</button>
@@ -40,12 +40,9 @@
             <div class="spacer"></div>
         </div>
 
-        <!-- Das Canvas für das Spiel -->
         <canvas id="canvas" width="720" height="480" style="display: none;"></canvas>
 
-        <!-- Globaler Footer (bleibt immer unten im Game-Container) -->
         <div id="footer">
-            <!-- Links: Home-Button (während des Spiels sichtbar / per JS steuerbar) -->
             <button id="home-btn" class="footer-btn" onclick="returnToStart()" style="display: none;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                     stroke-linecap="round" stroke-linejoin="round">
@@ -53,13 +50,56 @@
                     <polyline points="9 22 9 12 15 12 15 22" />
                 </svg>
             </button>
-            <!-- Links: Impressum (nur auf dem Startbildschirm sichtbar) -->
+
             <button id="imprint" class="footer-btn">Impressum</button>
+            <dialog id="imprint-dialog">
+                <h1>Impressum</h1>
 
-            <!-- Mitte: How to play (nur auf Startbildschirm oder immer, wie gewünscht) -->
+                <p>Monika Weikum<br />
+                    Kirchstraße 8<br />
+                    72218 Wildberg</p>
+
+                <h2>Kontakt</h2>
+                <p>Telefon: +49 (0) 15789 465 728<br />
+                    E-Mail: mail.mw.dev@web.de</p>
+
+                <p>
+                <h2>Haftungsausschluss</h2>
+                <p>Die Inhalte dieser Website wurden mit größtmöglicher Sorgfalt erstellt. Für die Richtigkeit,
+                    Vollständigkeit
+                    und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen. Als Diensteanbieter sind wir
+                    gemäß
+                    § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich.
+                    Nach §§
+                    8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte
+                    fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige
+                    Tätigkeit
+                    hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den
+                    allgemeinen
+                    Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch erst ab dem Zeitpunkt der
+                    Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von entsprechenden
+                    Rechtsverletzungen
+                    werden wir diese Inhalte umgehend entfernen.
+                </p>
+
+                <p>
+                    El-Pollo-Loco ist ein Lernprojekt der Developer Akademie.
+                </p>
+
+                <p>Quelle: <a
+                        href="https://www.e-recht24.de/impressum-generator.html">https://www.e-recht24.de/impressum-generator.html</a>
+                </p>
+            </dialog>
+
             <button id="instruction" class="footer-btn">How to play</button>
+            <dialog id="instruction-dialog">
+                <h1>How to play</h1>
 
-            <!-- Rechts: Fullscreen-Button (immer sichtbar) -->
+                <p>Use the arrow keys to move the character and jump. Press the space bar to throw bottles at enemies.
+                </p>
+
+                <p>Collect coins and avoid obstacles to reach the end of the level.</p>
+            </dialog>
             <button id="fullscreen-btn" class="footer-btn" onclick="toggleFullscreen()">⛶</button>
         </div>
     </div>
