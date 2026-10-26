@@ -52,7 +52,7 @@
             </button>
 
             <button id="imprint" class="footer-btn">Impressum</button>
-            <dialog id="imprint-dialog">
+            <dialog id="imprint-dialog" onclick="closeDialog('imprint-dialog')">
                 <h1>Impressum</h1>
 
                 <p>Monika Weikum<br />
@@ -92,15 +92,26 @@
             </dialog>
 
             <button id="instruction" class="footer-btn">How to play</button>
-            <dialog id="instruction-dialog">
+            <dialog id="instruction-dialog" onclick="closeDialog('instruction-dialog')">
                 <h1>How to play</h1>
 
-                <p>Use the arrow keys to move the character and jump. Press the space bar to throw bottles at enemies.
+                <p>Benutze die Pfeiltasten um Pepe nach links [<-] und rechts [->] zu bewegen. Mit der Leertaste springt
+                        er. Sammle unterwegs Flaschen und Coins an. Pass auf die Hühner und Kücken auf. Spring über sie
+                        oder auf sie, um sie zu besiegen. Mit der G-Taste [G] kannst du Flaschen werfen, um den Endboss
+                        zu besiegen.
                 </p>
 
-                <p>Collect coins and avoid obstacles to reach the end of the level.</p>
             </dialog>
             <button id="fullscreen-btn" class="footer-btn" onclick="toggleFullscreen()">⛶</button>
+
+            <div id="win-screen" class="end-screen hidden">
+                <button id="win-restart-btn" class="footer-btn" onclick="restartGame()">Play Again</button>
+            </div>
+
+
+            <div id="lose-screen" class="end-screen hidden">
+                <button id="lose-restart-btn" class="footer-btn" onclick="restartGame()">Play Again</button>
+            </div>
         </div>
     </div>
 

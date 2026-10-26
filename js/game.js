@@ -133,9 +133,14 @@ gameContainer.addEventListener('click', (event) => {
 function openDialog(dialogId) {
     let dialogRef = document.getElementById(dialogId);
     dialogRef.showModal();
+    dialogRef.scrollTop = 0;
 }
 
 function closeDialog(dialogId) {
     let dialogRef = document.getElementById(dialogId);
     dialogRef.close();
+}
+
+function preventCloseDialogOnDialog(event) {
+    event.stopPropagation();
 }
