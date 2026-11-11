@@ -39,6 +39,7 @@ class World {
             this.checkCollisions();
             this.checkThrowObjects();
             this.checkEndbossReached();
+            this.gameOver();
         }, 1000 / 25);
     }
 
@@ -111,6 +112,59 @@ class World {
         this.throwableObjects.forEach((bottle, bIndex) => {
             this.checkBottleEndbossCollision(bottle, bIndex);
             this.checkBottleNormalEnemyCollision(bottle, bIndex);
+
+            // Boden-Kollision (wenn sie den Boden bei y > 360 verfehlt hat)
+            if (bottle.y > 360 && !bottle.isSplash) {
+                bottle.isSplash = true;
+                bottle.speedY = 0;
+
+                setTimeout(() => {
+                    let index = this.throwableObjects.indexOf(bottle);
+                    if (index !== -1) {
+                        this.throwableObjects.splice(index, 1);
+                    }
+                }, 300);
+            }
+        });
+    }
+
+    checkBottleEndbossCollision(bottle, bIndex) {
+        // WICHTIG: Nur treffen, wenn er lebt, nicht hurt UND die Flasche nicht schon splasht!
+        if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead() && !this.endboss.isHurt() && !bottle.isSplash) {
+            this.endboss.hit();
+            this.statusBarEndboss.setPercentage(this.endboss.energy);
+
+            // NEU: Auch beim Endboss-Treffer Splash auslösen
+            bottle.isSplash = true;
+            bottle.speedY = 0;
+
+            setTimeout(() => {
+                let index = this.throwableObjects.indexOf(bottle);
+                if (index !== -1) {
+                    this.throwableObjects.splice(index, 1);
+                }
+            }, 300);
+        }
+    }
+
+    checkBottleNormalEnemyCollision(bottle, bIndex) {
+        this.level.enemies.forEach((enemy) => {
+            if (enemy instanceof Endboss) return;
+
+            // NEU: Auch beim normalen Gegner-Treffer Splash auslösen (zusätzlich mit !bottle.isSplash)
+            if (enemy.isColliding(bottle) && !enemy.isDead() && !bottle.isSplash) {
+                enemy.kill();
+
+                bottle.isSplash = true;
+                bottle.speedY = 0;
+
+                setTimeout(() => {
+                    let index = this.throwableObjects.indexOf(bottle);
+                    if (index !== -1) {
+                        this.throwableObjects.splice(index, 1);
+                    }
+                }, 300);
+            }
         });
     }
 
@@ -124,12 +178,21 @@ class World {
     // }
 
     checkBottleEndbossCollision(bottle, bIndex) {
-        // WICHTIG: Nur treffen, wenn er nicht tot UND nicht gerade hurt (in der unverwundbaren Phase) ist!
-        if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead() && !this.endboss.isHurt()) {
+        // WICHTIG: Nur treffen, wenn er lebt, nicht hurt UND die Flasche nicht schon splasht!
+        if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead() && !this.endboss.isHurt() && !bottle.isSplash) {
             this.endboss.hit();
             this.statusBarEndboss.setPercentage(this.endboss.energy);
 
-            this.throwableObjects.splice(bIndex, 1);
+            // NEU: Auch beim Endboss-Treffer Splash auslösen
+            bottle.isSplash = true;
+            bottle.speedY = 0;
+
+            setTimeout(() => {
+                let index = this.throwableObjects.indexOf(bottle);
+                if (index !== -1) {
+                    this.throwableObjects.splice(index, 1);
+                }
+            }, 300);
         }
     }
 
@@ -142,12 +205,21 @@ class World {
 
     checkBottleNormalEnemyCollision(bottle, bIndex) {
         this.level.enemies.forEach((enemy) => {
-            // WICHTIG: Endboss hier komplett überspringen!
             if (enemy instanceof Endboss) return;
 
-            if (enemy.isColliding(bottle) && !enemy.isDead()) {
+            // NEU: Auch beim normalen Gegner-Treffer Splash auslösen (zusätzlich mit !bottle.isSplash)
+            if (enemy.isColliding(bottle) && !enemy.isDead() && !bottle.isSplash) {
                 enemy.kill();
-                this.throwableObjects.splice(bIndex, 1);
+
+                bottle.isSplash = true;
+                bottle.speedY = 0;
+
+                setTimeout(() => {
+                    let index = this.throwableObjects.indexOf(bottle);
+                    if (index !== -1) {
+                        this.throwableObjects.splice(index, 1);
+                    }
+                }, 300);
             }
         });
     }
@@ -198,11 +270,18 @@ class World {
 
     checkThrowObjects() {
         if (this.keyboard.G && this.character.energy > 0 && this.bottle.length > 0 && this.canThrow) {
-            let throwable = new ThrowableObject(this.character.x + 40, this.character.y + 80);
+
+            // Prüfen, in welche Richtung der Charakter schaut
+            // Wenn otherDirection true ist (schaut links), spawnt sie etwas weiter links und fliegt nach links
+            let bottleX = this.character.otherDirection ? this.character.x - 20 : this.character.x + 40;
+
+            let throwable = new ThrowableObject(bottleX, this.character.y + 80, this.character.otherDirection);
             this.throwableObjects.push(throwable);
+
             this.bottle.pop();
             let p = (this.bottle.length / this.maxItems) * 100;
             this.statusBarBottles.setPercentage(p);
+
             this.canThrow = false;
             setTimeout(() => { this.canThrow = true; }, 800);
         }
@@ -284,9 +363,14 @@ class World {
     //#endregion
 
     gameOver() {
-        if (this.character.energy <= 0) {
-            this.character.isDead = true;
+        if (this.character.isDead()) {
+           
             console.log('Game Over');
+            showEndScreen('lost');
+        } if (this.endboss.isDead()) {
+            showEndScreen('won');
+        } else {
+            return;
         }
     }
 
@@ -310,11 +394,11 @@ class World {
         }
         this.ctx.translate(cameraX, 0);
 
+        this.addObjectsToMap(this.level.enemies);
+
         this.addObjectsToMap(this.level.bottles);
         this.addObjectsToMap(this.level.coins);
         this.addObjectsToMap(this.throwableObjects);
-
-        this.addObjectsToMap(this.level.enemies);
 
         this.addToMap(this.character);
 

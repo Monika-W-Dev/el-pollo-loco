@@ -17,13 +17,15 @@ h1 {
     height: 480px;
 }
 
-#start-screen {
+#start-screen,
+#won-screen,
+#lost-screen {
     position: absolute;
     top: 0;
     left: 0;
     width: 720px;
     height: 480px;
-    background-image: url('img/9_intro_outro_screens/start/startscreen_2.png');
+
     background-size: 720px 480px;
     background-position: center;
     background-repeat: no-repeat;
@@ -34,6 +36,18 @@ h1 {
     /* Zentriert den Start-Button exakt */
     align-items: center;
     z-index: 2;
+}
+
+#start-screen {
+    background-image: url('img/9_intro_outro_screens/start/startscreen_2.png');
+}
+
+#won-screen {
+    background-image: url('img/You won, you lost/You Win A.png');
+}
+
+#lost-screen {
+    background-image: url('img/You won, you lost/You lost.png');
 }
 
 #start-btn {
@@ -192,14 +206,14 @@ dialog a {
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: black; 
+    background-color: black;
 }
 
 
 #game-container:fullscreen #start-screen {
     width: 100%;
     height: 100%;
-    background-size: contain; 
+    background-size: contain;
     background-position: center;
 }
 
@@ -207,7 +221,7 @@ dialog a {
 #game-container:fullscreen canvas {
     width: 100%;
     height: 100%;
-    object-fit: contain; 
+    object-fit: contain;
 }
 
 

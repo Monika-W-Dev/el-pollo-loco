@@ -4,15 +4,18 @@ let keyboard = new Keyboard();
 let gameContainer = document.getElementById('game-container')
 
 function init() {
-    
+    document.getElementById('won-screen').style.display = 'none';
+    document.getElementById('lost-screen').style.display = 'none';
     console.log("Seite geladen. Warte auf Start...");
 }
 
 function startGame() {
     // 1. Startbildschirm ausblenden, Canvas einblenden
     document.getElementById('start-screen').style.display = 'none';
-    document.getElementById('canvas').style.display = 'block';
     
+    document.getElementById(`won-screen`).style.display = 'none';
+    document.getElementById(`lost-screen`).style.display = 'none';
+    document.getElementById('canvas').style.display = 'block';
     // 2. Footer-Buttons umschalten
     document.getElementById('imprint').style.display = 'none';
     document.getElementById('instruction').style.display = 'none';
@@ -20,7 +23,7 @@ function startGame() {
 
     // 3. WICHTIG: Level initialisieren und die Spielwelt starten!
     initLevel(); // Erstellt das Level mit allen Objekten
-    
+
     let canvas = document.getElementById('canvas');
     world = new World(canvas, keyboard); // Startet die Grafik-Engine & Spiel-Loop
 }
@@ -31,10 +34,11 @@ function returnToStart() {
 
     // 2. Canvas verstecken
     document.getElementById('canvas').style.display = 'none';
-    
+    document.getElementById(`won-screen`).style.display = 'none';
+    document.getElementById(`lost-screen`).style.display = 'none';
     // 3. Startbildschirm wieder einblenden
     document.getElementById('start-screen').style.display = 'flex';
-    
+
     // 4. Footer-Elemente zurücksetzen
     document.getElementById('imprint').style.display = 'block';
     document.getElementById('instruction').style.display = 'block';
@@ -112,13 +116,13 @@ function toggleFullscreen() {
 
 document.addEventListener("fullscreenchange", () => {
     let btn = document.getElementById("fullscreen-btn");
-    
+
     if (document.fullscreenElement) {
         // Wenn im Vollbild: Symbol zum Verkleinern anzeigen
-        btn.innerHTML = "🗗"; 
+        btn.innerHTML = "🗗";
     } else {
         // Wenn normal: Symbol für Vollbild anzeigen
-        btn.innerHTML = "⛶"; 
+        btn.innerHTML = "⛶";
     }
 });
 
@@ -143,4 +147,10 @@ function closeDialog(dialogId) {
 
 function preventCloseDialogOnDialog(event) {
     event.stopPropagation();
+}
+
+function showEndScreen(status) {
+    document.getElementById('canvas').style.display = 'none';
+    document.getElementById(`${status}-screen`).style.display = 'flex';
+
 }

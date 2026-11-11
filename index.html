@@ -33,9 +33,23 @@
 
     <div id="game-container">
 
-        <div id="start-screen">
+        <div id="start-screen" >
             <div class="spacer"></div>
             <button id="start-btn" onclick="startGame()">Start Game</button>
+            <!-- Platzhalter, damit der Start-Button trotz des globalen Footers perfekt zentriert bleibt -->
+            <div class="spacer"></div>
+        </div>
+
+        <div id="won-screen" style="display: none;">
+            <div class="spacer"></div>
+            <button id="start-btn" onclick="startGame()">Play Again</button>
+            <!-- Platzhalter, damit der Start-Button trotz des globalen Footers perfekt zentriert bleibt -->
+            <div class="spacer"></div>
+        </div>
+
+        <div id="lost-screen" style="display: none;">
+            <div class="spacer"></div>
+            <button id="start-btn" onclick="startGame()">Try Again</button>
             <!-- Platzhalter, damit der Start-Button trotz des globalen Footers perfekt zentriert bleibt -->
             <div class="spacer"></div>
         </div>
@@ -98,7 +112,8 @@
                 <p>Benutze die Pfeiltasten um Pepe nach links [<-] und rechts [->] zu bewegen. Mit der Leertaste springt
                         er. Sammle unterwegs Flaschen und Coins an. Pass auf die Hühner und Kücken auf. Spring über sie
                         oder auf sie, um sie zu besiegen. Mit der G-Taste [G] kannst du Flaschen werfen, um den Endboss
-                        zu besiegen.
+                        zu besiegen. <br>
+                    <strong>Buena suerte!</strong>
                 </p>
 
             </dialog>
