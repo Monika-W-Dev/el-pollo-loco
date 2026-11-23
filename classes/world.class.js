@@ -115,7 +115,6 @@ class World {
             this.checkBottleEndbossCollision(bottle, bIndex);
             this.checkBottleNormalEnemyCollision(bottle, bIndex);
 
-            // Boden-Kollision (wenn sie den Boden bei y > 360 verfehlt hat)
             if (bottle.y > 360 && !bottle.isSplash) {
                 bottle.isSplash = true;
                 bottle.speedY = 0;
@@ -131,12 +130,10 @@ class World {
     }
 
     checkBottleEndbossCollision(bottle, bIndex) {
-        // WICHTIG: Nur treffen, wenn er lebt, nicht hurt UND die Flasche nicht schon splasht!
         if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead() && !this.endboss.isHurt() && !bottle.isSplash) {
             this.endboss.hit();
             this.statusBarEndboss.setPercentage(this.endboss.energy);
 
-            // NEU: Auch beim Endboss-Treffer Splash auslösen
             bottle.isSplash = true;
             bottle.speedY = 0;
 
@@ -151,16 +148,14 @@ class World {
 
     checkEndbossCharacterCollision() {
         if (this.endboss && this.character.isColliding(this.endboss) && !this.character.isDead() && !this.endboss.isDead()) {
-            this.character.hitByBoss(); // Zieht beim Charakter Energie ab (z.B. 20)
-            this.statusBarHealth.setPercentage(this.character.energy); // Aktualisiert die Gesundheitsleiste des Charakters
+            this.character.hitByBoss();
+            this.statusBarHealth.setPercentage(this.character.energy);
         }
     }
 
     checkBottleNormalEnemyCollision(bottle, bIndex) {
         this.level.enemies.forEach((enemy) => {
             if (enemy instanceof Endboss) return;
-
-            // NEU: Auch beim normalen Gegner-Treffer Splash auslösen (zusätzlich mit !bottle.isSplash)
             if (enemy.isColliding(bottle) && !enemy.isDead() && !bottle.isSplash) {
                 enemy.kill();
 
@@ -208,65 +203,6 @@ class World {
         }
     }
 
-    // checkCollisions() {
-    //     this.level.enemies.forEach((enemy) => {
-    //         if (enemy.isDead()) return;
-
-    //         if (this.character.isCollidingFromAbove(enemy)) {
-    //             this.character.bounce();
-    //             enemy.kill();
-
-    //             setTimeout(() => {
-    //                 let i = this.level.enemies.indexOf(enemy);
-    //                 if (i !== -1) this.level.enemies.splice(i, 1);
-    //             }, 1000);
-
-    //             return;
-    //         }
-
-    //         if (this.character.isColliding(enemy) && !this.character.isDead()) {
-    //             this.character.hit();
-    //             this.statusBarHealth.setPercentage(this.character.energy);
-    //         }
-    //     });
-
-    //     this.level.coins.forEach((coin, index) => {
-    //         if (this.character.isColliding(coin)) {
-    //             let coinCountBefore = this.coins.length;
-    //             this.collectItem(coin, this.level.coins, index, this.coins);
-    //             if (this.coins.length > coinCountBefore) {
-    //                 let percentage = (this.coins.length / this.maxItems) * 100;
-    //                 this.statusBarCoins.setPercentage(percentage);
-    //             }
-    //         }
-    //     });
-
-    //     this.level.bottles.forEach((bottle, index) => {
-    //         if (this.character.isColliding(bottle)) {
-    //             let bottlesCountBefore = this.bottle.length;
-    //             this.collectItem(bottle, this.level.bottles, index, this.bottle);
-    //             if (this.bottle.length > bottlesCountBefore) {
-    //                 let percentage = (this.bottle.length / this.maxItems) * 100;
-    //                 this.statusBarBottles.setPercentage(percentage);
-    //             }
-    //         }
-    //     });
-    // }
-
-    // checkThrowObjects() {
-    //     if (this.keyboard.G && this.character.energy > 0 && this.bottle.length > 0 && this.canThrow) {
-    //         let throwable = new ThrowableObject(this.character.x + 40, this.character.y + 80);
-    //         this.throwableObjects.push(throwable);
-    //         this.bottle.pop();
-    //         let percentage = (this.bottle.length / this.maxItems) * 100;
-    //         this.statusBarBottles.setPercentage(percentage);
-    //         this.canThrow = false;
-    //         setTimeout(() => {
-    //             this.canThrow = true;
-    //         }, 800);
-    //     }
-    // }
-
     collectItem(item, mapArray, index, inventoryArray) {
         // Nur einsammeln, wenn weniger als 5 Items im Inventar sind
         if (inventoryArray.length < this.maxItems) {
@@ -274,12 +210,6 @@ class World {
             mapArray.splice(index, 1);   // Aus der Welt entfernen
         }
     }
-
-    // checkEndbossReached() {
-    //     if (this.character.x >= 1800) {
-    //         this.level.clouds.forEach(cloud => cloud.bossReached = true);
-    //     }
-    // }
 
     //#endregion
 
@@ -346,7 +276,7 @@ class World {
         }
 
         mo.draw(this.ctx);
-        mo.drawFrame(this.ctx);
+        // mo.drawFrame(this.ctx);
 
         if (mo.otherDirection) {
             this.flipImageReverse(mo);
@@ -370,13 +300,13 @@ class World {
         this.level.clouds.forEach(cloud => {
             this.ctx.filter = `brightness(${cloud.brightness}%)`;
             this.addToMap(cloud);
-            this.ctx.filter = 'none'; // Wichtig: Filter für nächste Objekte zurücksetzen!
+            this.ctx.filter = 'none';
         });
     }
 
 
     initBackground(numSegments) {
-        const width = 719; // Breite eines einzelnen Hintergrund-Abschnitts
+        const width = 719;
         const height = 480;
         const drawWidth = width + 1;
 
