@@ -17,6 +17,8 @@ class World {
     endboss;
     // bossReached = false;
     canThrow = true;
+    animationFrameId = null;
+    isStopped = false;
 
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -35,7 +37,7 @@ class World {
 
     //#region Game run()
     run() {
-        setInterval(() => {
+        setStoppableInterval(() => {
             this.checkCollisions();
             this.checkThrowObjects();
             this.checkEndbossReached();
@@ -147,55 +149,6 @@ class World {
         }
     }
 
-    checkBottleNormalEnemyCollision(bottle, bIndex) {
-        this.level.enemies.forEach((enemy) => {
-            if (enemy instanceof Endboss) return;
-
-            // NEU: Auch beim normalen Gegner-Treffer Splash auslösen (zusätzlich mit !bottle.isSplash)
-            if (enemy.isColliding(bottle) && !enemy.isDead() && !bottle.isSplash) {
-                enemy.kill();
-
-                bottle.isSplash = true;
-                bottle.speedY = 0;
-
-                setTimeout(() => {
-                    let index = this.throwableObjects.indexOf(bottle);
-                    if (index !== -1) {
-                        this.throwableObjects.splice(index, 1);
-                    }
-                }, 300);
-            }
-        });
-    }
-
-    // checkBottleEndbossCollision(bottle, bIndex) {
-    //     if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead()) {
-    //         this.endboss.hit();
-    //         this.statusBarEndboss.setPercentage(this.endboss.energy);
-
-    //         this.throwableObjects.splice(bIndex, 1);
-    //     }
-    // }
-
-    checkBottleEndbossCollision(bottle, bIndex) {
-        // WICHTIG: Nur treffen, wenn er lebt, nicht hurt UND die Flasche nicht schon splasht!
-        if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead() && !this.endboss.isHurt() && !bottle.isSplash) {
-            this.endboss.hit();
-            this.statusBarEndboss.setPercentage(this.endboss.energy);
-
-            // NEU: Auch beim Endboss-Treffer Splash auslösen
-            bottle.isSplash = true;
-            bottle.speedY = 0;
-
-            setTimeout(() => {
-                let index = this.throwableObjects.indexOf(bottle);
-                if (index !== -1) {
-                    this.throwableObjects.splice(index, 1);
-                }
-            }, 300);
-        }
-    }
-
     checkEndbossCharacterCollision() {
         if (this.endboss && this.character.isColliding(this.endboss) && !this.character.isDead() && !this.endboss.isDead()) {
             this.character.hitByBoss(); // Zieht beim Charakter Energie ab (z.B. 20)
@@ -224,30 +177,6 @@ class World {
         });
     }
 
-    // checkEndbossReached() {
-    //     // Wenn der Charakter x >= 1800 erreicht UND der Endboss noch keinen Kontakt hatte
-    //     if (this.character.x >= 1800) {
-    //         // this.endboss.hadFirstContact = true;
-    //         this.endboss.showEndbossBar();
-    //         this.level.clouds.forEach(cloud => cloud.bossReached = true);
-    //     }
-    // }
-
-    // checkEndbossReached() {
-    //     // // Finde den Endboss im Level, falls noch nicht geschehen
-    //     // if (!this.endboss) {
-    //     //     this.endboss = this.level.enemies.find(e => e instanceof Endboss);
-    //     // }
-
-    //     // Wenn der Charakter x >= 1800 erreicht UND der Endboss wartet
-    //     if (this.character.x >= 1800) {
-    //         //  if (this.character.x >= 1800 && this.endboss && this.endboss.bossState === 'waiting') {
-
-    //         this.endboss.bossState = 'entering';
-    //         this.level.clouds.forEach(cloud => cloud.bossReached = true);
-    //     }
-    // }
-
     checkEndbossReached() {
         // Finde den Endboss im Level, falls noch nicht geschehen
         if (!this.endboss) {
@@ -261,18 +190,10 @@ class World {
             this.cloudAnimationTriggered = true; // Auf true setzen, damit es nur 1x passiert
             this.level.clouds.forEach(cloud => cloud.bossReached = true);
         }
-        // Wenn der Charakter x >= 1800 erreicht UND der Endboss noch wartet
-        // if (this.character.x >= 1800 && this.endboss.bossState === 'waiting') {
-        //     this.endboss.bossState = 'entering';
-        //     this.level.clouds.forEach(cloud => cloud.bossReached = true);
-        // }
     }
 
     checkThrowObjects() {
         if (this.keyboard.G && this.character.energy > 0 && this.bottle.length > 0 && this.canThrow) {
-
-            // Prüfen, in welche Richtung der Charakter schaut
-            // Wenn otherDirection true ist (schaut links), spawnt sie etwas weiter links und fliegt nach links
             let bottleX = this.character.otherDirection ? this.character.x - 20 : this.character.x + 40;
 
             let throwable = new ThrowableObject(bottleX, this.character.y + 80, this.character.otherDirection);
@@ -363,19 +284,19 @@ class World {
     //#endregion
 
     gameOver() {
+        if (this.isStopped) return;
+
         if (this.character.isDead()) {
-           
-            console.log('Game Over');
             showEndScreen('lost');
-        } if (this.endboss.isDead()) {
+        } else if (this.endboss && this.endboss.isDead()) {
             showEndScreen('won');
-        } else {
-            return;
         }
     }
 
     //#region DRAW Objects
     draw() {
+        if (this.isStopped) return;
+
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         let cameraX = Math.round(this.camera_x);
@@ -395,16 +316,22 @@ class World {
         this.ctx.translate(cameraX, 0);
 
         this.addObjectsToMap(this.level.enemies);
-
         this.addObjectsToMap(this.level.bottles);
         this.addObjectsToMap(this.level.coins);
         this.addObjectsToMap(this.throwableObjects);
 
         this.addToMap(this.character);
 
-        this.ctx.translate(-cameraX, 0); // Korrekt
+        this.ctx.translate(-cameraX, 0);
 
-        requestAnimationFrame(() => this.draw());
+        this.animationFrameId = requestAnimationFrame(() => this.draw());
+    }
+
+    stop() {
+        this.isStopped = true;
+        if (this.animationFrameId) {
+            cancelAnimationFrame(this.animationFrameId);
+        }
     }
 
     addObjectsToMap(objects) {

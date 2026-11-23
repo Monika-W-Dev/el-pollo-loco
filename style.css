@@ -17,47 +17,46 @@ h1 {
     height: 480px;
 }
 
-#start-screen,
-#won-screen,
-#lost-screen {
+.screen {
     position: absolute;
     top: 0;
     left: 0;
     width: 720px;
     height: 480px;
-
     background-size: 720px 480px;
     background-position: center;
     background-repeat: no-repeat;
-
     display: flex;
     flex-direction: column;
     justify-content: center;
-    /* Zentriert den Start-Button exakt */
     align-items: center;
     z-index: 2;
 }
 
-#start-screen {
+.spacer {
+    flex: 1;
+}
+
+/* Die verschiedenen Hintergründe als eigene Klassen */
+.bg-start {
     background-image: url('img/9_intro_outro_screens/start/startscreen_2.png');
 }
 
-#won-screen {
+.bg-won {
     background-image: url('img/You won, you lost/You Win A.png');
 }
 
-#lost-screen {
+.bg-lost {
     background-image: url('img/You won, you lost/You lost.png');
 }
 
-#start-btn {
+.menu-btn {
     padding: 14px 32px;
     font-size: 24px;
     cursor: pointer;
     background-color: rgb(224, 32, 0);
     border: none;
     border-radius: 10px;
-    font-weight: bold;
     color: white;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     font-family: 'LuckiestGuy';
@@ -72,7 +71,7 @@ canvas {
     z-index: 1;
 }
 
-/* Der Footer liegt jetzt über allem am unteren Rand des Containers */
+/* Der Footer liegt über allem am unteren Rand des Containers */
 #footer {
     position: absolute;
     bottom: 0;
@@ -80,16 +79,11 @@ canvas {
     width: 100%;
     box-sizing: border-box;
     padding: 15px 20px;
-    /* Abstand zum Rand */
-
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    /* Links, Mitte, Rechts perfekt ausbalanciert */
     align-items: center;
     z-index: 10;
-    /* Liegt über Canvas und Startscreen */
 }
-
 
 #home-btn,
 #imprint {
@@ -111,8 +105,6 @@ canvas {
     justify-self: end;
 }
 
-
-
 .footer-btn {
     padding: 8px 14px;
     font-size: 16px;
@@ -128,15 +120,12 @@ canvas {
 dialog {
     background-color: #ffffff;
     border: 3px solid rgb(228, 58, 0);
-    /* Gleicher Orangeton wie deine Buttons */
     border-radius: 14px;
     padding: 25px;
     width: 85%;
     max-width: 550px;
     max-height: 360px;
-    /* Perfekt passend für deine 480px Spielhöhe */
     overflow-y: auto;
-    /* Macht den Inhalt scrollbar, falls er zu lang ist */
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
     box-sizing: border-box;
     font-family: 'Nunito';
@@ -170,14 +159,12 @@ dialog h2 {
     margin-top: 15px;
 }
 
-/* Fließtext im Dialog */
 dialog p {
     font-size: 14px;
     line-height: 1.5;
     color: #333;
 }
 
-/* Links im Impressum lesbar machen */
 dialog a {
     color: rgb(228, 58, 0);
     word-break: break-all;
@@ -197,7 +184,7 @@ dialog a {
     font-display: swap;
 }
 
-
+/* Vollbildmodus */
 #game-container:fullscreen {
     width: 100vw;
     height: 100vh;
@@ -209,21 +196,18 @@ dialog a {
     background-color: black;
 }
 
-
-#game-container:fullscreen #start-screen {
+#game-container:fullscreen .screen {
     width: 100%;
     height: 100%;
     background-size: contain;
     background-position: center;
 }
 
-
 #game-container:fullscreen canvas {
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
-
 
 #game-container:-webkit-full-screen {
     width: 100vw;
@@ -234,7 +218,7 @@ dialog a {
     align-items: center;
 }
 
-#game-container:-webkit-full-screen #start-screen {
+#game-container:-webkit-full-screen .screen {
     width: 100%;
     height: 100%;
     background-size: contain;
@@ -247,6 +231,19 @@ dialog a {
     object-fit: contain;
 }
 
-.hidden {
-    display: none;
+.d-none {
+    display: none !important;
+}
+
+kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: #222;
+    background-color: #f4f4f4;
+    border: 1px solid #ccc;
+    border-bottom-width: 2px;
+    border-radius: 4px;
 }

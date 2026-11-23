@@ -1,48 +1,89 @@
 let canvas;
 let world;
 let keyboard = new Keyboard();
-let gameContainer = document.getElementById('game-container')
+let gameContainer = document.getElementById('game-container');
+let intervalIds = [];
+
+function setStoppableInterval(fn, time) {
+    let id = setInterval(fn, time);
+    intervalIds.push(id);
+    return id;
+}
+
+function clearAllIntervals() {
+    intervalIds.forEach((id) => clearInterval(id));
+    intervalIds = [];
+}
 
 function init() {
-    document.getElementById('won-screen').style.display = 'none';
-    document.getElementById('lost-screen').style.display = 'none';
-    console.log("Seite geladen. Warte auf Start...");
+    canvas = document.getElementById('canvas');
+    showScreen('start');
 }
 
 function startGame() {
-    // 1. Startbildschirm ausblenden, Canvas einblenden
-    document.getElementById('start-screen').style.display = 'none';
-    
-    document.getElementById(`won-screen`).style.display = 'none';
-    document.getElementById(`lost-screen`).style.display = 'none';
-    document.getElementById('canvas').style.display = 'block';
-    // 2. Footer-Buttons umschalten
-    document.getElementById('imprint').style.display = 'none';
-    document.getElementById('instruction').style.display = 'none';
-    document.getElementById('home-btn').style.display = 'block';
+    clearAllIntervals();
+    if (world) {
+        world.stop();
+        world = null;
+    }
 
-    // 3. WICHTIG: Level initialisieren und die Spielwelt starten!
-    initLevel(); // Erstellt das Level mit allen Objekten
+    document.getElementById('game-screen').classList.add('d-none');
+    canvas.classList.remove('d-none');
 
-    let canvas = document.getElementById('canvas');
-    world = new World(canvas, keyboard); // Startet die Grafik-Engine & Spiel-Loop
+    document.getElementById('imprint').classList.add('d-none');
+    document.getElementById('instruction').classList.add('d-none');
+    document.getElementById('home-btn').classList.remove('d-none');
+
+    initLevel();
+    world = new World(canvas, keyboard);
+}
+
+function showScreen(type) {
+    let screen = document.getElementById('game-screen');
+    let btn = document.getElementById('screen-btn');
+
+    canvas.classList.add('d-none');
+    screen.classList.remove('d-none');
+    screen.classList.remove('bg-start', 'bg-won', 'bg-lost');
+
+    if (type === 'start') {
+        screen.classList.add('bg-start');
+        btn.innerHTML = 'Start Game';
+    } else if (type === 'won') {
+        screen.classList.add('bg-won');
+        btn.innerHTML = 'Play Again';
+    } else if (type === 'lost') {
+        screen.classList.add('bg-lost');
+        btn.innerHTML = 'Try Again';
+    }
+}
+
+function showEndScreen(status) {
+    clearAllIntervals();
+    if (world) {
+        world.stop();
+        world = null;
+    }
+
+    document.getElementById('imprint').classList.remove('d-none');
+    document.getElementById('instruction').classList.remove('d-none');
+    document.getElementById('home-btn').classList.add('d-none');
+
+    showScreen(status);
 }
 
 function returnToStart() {
-    // 1. Spiel abbrechen / Timer stoppen (je nachdem wie dein Code aufgebaut ist, z.B. clearIntervals)
-    // clearAllIntervals(); // Falls du sowas nutzt
+    clearAllIntervals();
+    if (world) {
+        world.stop();
+        world = null;
+    }
 
-    // 2. Canvas verstecken
-    document.getElementById('canvas').style.display = 'none';
-    document.getElementById(`won-screen`).style.display = 'none';
-    document.getElementById(`lost-screen`).style.display = 'none';
-    // 3. Startbildschirm wieder einblenden
-    document.getElementById('start-screen').style.display = 'flex';
+    showScreen('start');
 
-    // 4. Footer-Elemente zurücksetzen
-    document.getElementById('imprint').style.display = 'block';
-    document.getElementById('instruction').style.display = 'block';
-    document.getElementById('home-btn').style.display = 'none';
+    document.getElementById('imprint').classList.remove('d-none');
+    document.getElementById('instruction').classList.remove('d-none');
+    document.getElementById('home-btn').classList.add('d-none');
 }
 
 window.addEventListener("keydown", (event) => {
@@ -64,7 +105,6 @@ window.addEventListener("keydown", (event) => {
     if (event.key == "g") {
         keyboard.G = true;
     }
-    // console.log(event);
 });
 
 window.addEventListener("keyup", (event) => {
@@ -86,53 +126,49 @@ window.addEventListener("keyup", (event) => {
     if (event.key == "g") {
         keyboard.G = false;
     }
-    // console.log(event);
 });
 
 function toggleFullscreen() {
     let elem = document.getElementById("game-container");
 
     if (!document.fullscreenElement) {
-        // In den Vollbildmodus wechseln (mit Fallbacks für verschiedene Browser)
         if (elem.requestFullscreen) {
             elem.requestFullscreen();
-        } else if (elem.webkitRequestFullscreen) { /* Safari */
+        } else if (elem.webkitRequestFullscreen) {
             elem.webkitRequestFullscreen();
-        } else if (elem.msRequestFullscreen) { /* IE11 */
+        } else if (elem.msRequestFullscreen) {
             elem.msRequestFullscreen();
         }
     } else {
-        // Aus dem Vollbildmodus herauswechseln
         if (document.exitFullscreen) {
             document.exitFullscreen();
-        } else if (document.webkitExitFullscreen) { /* Safari */
+        } else if (document.webkitExitFullscreen) {
             document.webkitExitFullscreen();
-        } else if (document.msExitFullscreen) { /* IE11 */
+        } else if (document.msExitFullscreen) {
             document.msExitFullscreen();
         }
     }
 }
 
-
 document.addEventListener("fullscreenchange", () => {
     let btn = document.getElementById("fullscreen-btn");
 
     if (document.fullscreenElement) {
-        // Wenn im Vollbild: Symbol zum Verkleinern anzeigen
         btn.innerHTML = "🗗";
     } else {
-        // Wenn normal: Symbol für Vollbild anzeigen
         btn.innerHTML = "⛶";
     }
 });
 
-gameContainer.addEventListener('click', (event) => {
-    if (event.target.id === 'imprint') {
-        openDialog('imprint-dialog');
-    } else if (event.target.id === 'instruction') {
-        openDialog('instruction-dialog');
-    }
-});
+if (gameContainer) {
+    gameContainer.addEventListener('click', (event) => {
+        if (event.target.id === 'imprint') {
+            openDialog('imprint-dialog');
+        } else if (event.target.id === 'instruction') {
+            openDialog('instruction-dialog');
+        }
+    });
+}
 
 function openDialog(dialogId) {
     let dialogRef = document.getElementById(dialogId);
@@ -145,12 +181,3 @@ function closeDialog(dialogId) {
     dialogRef.close();
 }
 
-function preventCloseDialogOnDialog(event) {
-    event.stopPropagation();
-}
-
-function showEndScreen(status) {
-    document.getElementById('canvas').style.display = 'none';
-    document.getElementById(`${status}-screen`).style.display = 'flex';
-
-}
