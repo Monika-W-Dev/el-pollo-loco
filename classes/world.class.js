@@ -15,7 +15,6 @@ class World {
     throwableObjects = [];
     maxItems = 5;
     endboss;
-    // bossReached = false;
     canThrow = true;
     animationFrameId = null;
     isStopped = false;
@@ -90,6 +89,7 @@ class World {
                 let before = this.coins.length;
                 this.collectItem(coin, this.level.coins, index, this.coins);
                 if (this.coins.length > before) {
+                    playSound(sounds.coin);
                     let p = (this.coins.length / this.maxItems) * 100;
                     this.statusBarCoins.setPercentage(p);
                 }
@@ -103,6 +103,7 @@ class World {
                 let before = this.bottle.length;
                 this.collectItem(bottle, this.level.bottles, index, this.bottle);
                 if (this.bottle.length > before) {
+                    playSound(sounds.bottle);
                     let p = (this.bottle.length / this.maxItems) * 100;
                     this.statusBarBottles.setPercentage(p);
                 }
@@ -118,7 +119,7 @@ class World {
             if (bottle.y > 360 && !bottle.isSplash) {
                 bottle.isSplash = true;
                 bottle.speedY = 0;
-
+                playSound(sounds.splash);
                 setTimeout(() => {
                     let index = this.throwableObjects.indexOf(bottle);
                     if (index !== -1) {
@@ -136,7 +137,8 @@ class World {
 
             bottle.isSplash = true;
             bottle.speedY = 0;
-
+            playSound(sounds.splash);
+            playSound(sounds.chicken);
             setTimeout(() => {
                 let index = this.throwableObjects.indexOf(bottle);
                 if (index !== -1) {
@@ -158,7 +160,7 @@ class World {
             if (enemy instanceof Endboss) return;
             if (enemy.isColliding(bottle) && !enemy.isDead() && !bottle.isSplash) {
                 enemy.kill();
-
+                playSound(sounds.splash);
                 bottle.isSplash = true;
                 bottle.speedY = 0;
 
@@ -184,6 +186,8 @@ class World {
             this.endboss.bossState = 'entering';
             this.cloudAnimationTriggered = true; // Auf true setzen, damit es nur 1x passiert
             this.level.clouds.forEach(cloud => cloud.bossReached = true);
+            playSound(sounds.endbossReached);
+
         }
     }
 
@@ -217,8 +221,10 @@ class World {
         if (this.isStopped) return;
 
         if (this.character.isDead()) {
+            playSound(sounds.lost);
             showEndScreen('lost');
         } else if (this.endboss && this.endboss.isDead()) {
+            playSound(sounds.won);
             showEndScreen('won');
         }
     }

@@ -7,7 +7,7 @@ class MoveableObject extends DrawableObject {
     acceleration = 1.2;
     energy = 100;
     lastHit = 0;
-   
+
 
     applyGravity() {
         setInterval(() => {
@@ -26,7 +26,7 @@ class MoveableObject extends DrawableObject {
         }, 1000 / 25);
     }
 
-  
+
 
     //#region Game Controls
     moveRight() {
@@ -40,6 +40,7 @@ class MoveableObject extends DrawableObject {
     jump() {
         // this.y -= this.speedY;
         this.speedY = 22;
+        playSound(sounds.jump);
     }
 
     bounce() {
@@ -82,7 +83,7 @@ class MoveableObject extends DrawableObject {
         } else {
             this.lastHit = new Date().getTime();
             this.bounce();
-
+            playSound(sounds.hurt);
             if (this.otherDirection) {
                 this.speedX = 12;
             } else {
@@ -102,6 +103,7 @@ class MoveableObject extends DrawableObject {
     }
 
     kill() {
+        playSound(sounds.chicken);
         this.energy = 0;
         this.speed = 0;
     }

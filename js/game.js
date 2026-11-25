@@ -3,6 +3,25 @@ let world;
 let keyboard = new Keyboard();
 let gameContainer = document.getElementById('game-container');
 let intervalIds = [];
+const bgMusic = new Audio('audio/background.mp3');
+const sounds = {
+    jump: new Audio('audio/jump.mp3'),
+    coin: new Audio('audio/coin.mp3'),
+    bottle: new Audio('audio/bottle.mp3'),
+    chicken: new Audio('audio/chicken.mp3'),
+    endbossReached: new Audio('audio/endboss_reached.mp3'),
+    hurt: new Audio('audio/hurt.mp3'),
+    splash: new Audio('audio/splash.mp3'),
+    won: new Audio('audio/won.mp3'),
+    lost: new Audio('audio/lost.mp3')
+};
+
+bgMusic.loop = true;
+bgMusic.volume = 0.2;
+sounds.jump.volume = 0.4;
+sounds.coin.volume = 0.5;
+
+let isMuted = false;
 
 function setStoppableInterval(fn, time) {
     let id = setInterval(fn, time);
@@ -36,6 +55,7 @@ function startGame() {
 
     initLevel();
     world = new World(canvas, keyboard);
+    startMusic();
 }
 
 function showScreen(type) {
@@ -68,7 +88,7 @@ function showEndScreen(status) {
     document.getElementById('imprint').classList.remove('d-none');
     document.getElementById('instruction').classList.remove('d-none');
     document.getElementById('home-btn').classList.add('d-none');
-
+    stopMusic();
     showScreen(status);
 }
 
@@ -78,7 +98,7 @@ function returnToStart() {
         world.stop();
         world = null;
     }
-
+    stopMusic();
     showScreen('start');
 
     document.getElementById('imprint').classList.remove('d-none');
@@ -181,3 +201,43 @@ function closeDialog(dialogId) {
     dialogRef.close();
 }
 
+
+
+function playSound(sound) {
+    if (isMuted || !sound) return;
+    sound.currentTime = 0; // Setzt den Sound auf Anfang, falls er gerade schon lief
+    sound.play().catch(() => { }); // Verhindert Konsolenfehler bei Browser-Autoplay-Sperren
+}
+
+
+function startMusic() {
+    if (isMuted) return;
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => { });
+}
+
+function stopMusic() {
+    bgMusic.pause();
+    bgMusic.currentTime = 0;
+}
+
+function toggleMute() {
+    isMuted = !isMuted;
+    updateMuteButton();
+
+    if (isMuted) {
+        bgMusic.pause();
+        Object.values(sounds).forEach((sound) => {
+            sound.pause();
+            sound.currentTime = 0;
+        });
+    } else if (world && !world.isStopped) {
+        bgMusic.play().catch(() => {});
+    }
+}
+
+function updateMuteButton() {
+    let btn = document.getElementById('mute-btn');
+    if (!btn) return;
+    btn.innerHTML = isMuted ? '🔇' : '🔊';
+}
