@@ -9,6 +9,9 @@ body {
 
 h1 {
     margin-bottom: 12px;
+    font-family: 'LuckiestGuy';
+    font-weight: 400;
+    color: rgb(26, 24, 24);
 }
 
 #game-container {
@@ -252,4 +255,40 @@ kbd {
     border: 1px solid #ccc;
     border-bottom-width: 2px;
     border-radius: 4px;
+}
+
+.rotate-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: #141414;
+    color: #ffffff;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    box-sizing: border-box;
+    font-family: 'LuckiestGuy', sans-serif;
+}
+
+.rotate-content {
+    max-width: 360px;
+}
+
+.rotate-icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+}
+
+.rotate-screen p {
+    font-size: 20px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+    .rotate-screen {
+        display: flex;
+    }
 }
