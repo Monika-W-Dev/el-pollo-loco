@@ -3,6 +3,7 @@ let world;
 let keyboard = new Keyboard();
 let gameContainer = document.getElementById('game-container');
 let intervalIds = [];
+
 const bgMusic = new Audio('audio/background.mp3');
 const sounds = {
     jump: new Audio('audio/jump.mp3'),
@@ -34,17 +35,32 @@ function clearAllIntervals() {
     intervalIds = [];
 }
 
-function init() {
-    canvas = document.getElementById('canvas');
-    showScreen('start');
+function resetKeyboard() {
+    keyboard.LEFT = false;
+    keyboard.RIGHT = false;
+    keyboard.UP = false;
+    keyboard.DOWN = false;
+    keyboard.SPACE = false;
+    keyboard.G = false;
 }
 
-function startGame() {
+function stopWorld() {
     clearAllIntervals();
+    resetKeyboard();
     if (world) {
         world.stop();
         world = null;
     }
+}
+
+function init() {
+    canvas = document.getElementById('canvas');
+    setTouchControlsVisible(false);
+    showScreen('start');
+}
+
+function startGame() {
+    stopWorld();
 
     document.getElementById('game-screen').classList.add('d-none');
     canvas.classList.remove('d-none');
@@ -52,6 +68,7 @@ function startGame() {
     document.getElementById('imprint').classList.add('d-none');
     document.getElementById('instruction').classList.add('d-none');
     document.getElementById('home-btn').classList.remove('d-none');
+    setTouchControlsVisible(true);
 
     initLevel();
     world = new World(canvas, keyboard);
@@ -79,26 +96,27 @@ function showScreen(type) {
 }
 
 function showEndScreen(status) {
-    clearAllIntervals();
-    if (world) {
-        world.stop();
-        world = null;
-    }
+    stopWorld();
+    stopMusic();
+    setTouchControlsVisible(false);
 
     document.getElementById('imprint').classList.remove('d-none');
     document.getElementById('instruction').classList.remove('d-none');
     document.getElementById('home-btn').classList.add('d-none');
-    stopMusic();
+
+    if (status === 'won') {
+        playSound(sounds.won);
+    } else if (status === 'lost') {
+        playSound(sounds.lost);
+    }
+
     showScreen(status);
 }
 
 function returnToStart() {
-    clearAllIntervals();
-    if (world) {
-        world.stop();
-        world = null;
-    }
+    stopWorld();
     stopMusic();
+    setTouchControlsVisible(false);
     showScreen('start');
 
     document.getElementById('imprint').classList.remove('d-none');
@@ -107,43 +125,43 @@ function returnToStart() {
 }
 
 window.addEventListener("keydown", (event) => {
-    if (event.key == "ArrowRight") {
+    if (event.key === "ArrowRight") {
         keyboard.RIGHT = true;
     }
-    if (event.key == "ArrowLeft") {
+    if (event.key === "ArrowLeft") {
         keyboard.LEFT = true;
     }
-    if (event.key == "ArrowUp") {
+    if (event.key === "ArrowUp") {
         keyboard.UP = true;
     }
-    if (event.key == "ArrowDown") {
+    if (event.key === "ArrowDown") {
         keyboard.DOWN = true;
     }
-    if (event.key == " ") {
+    if (event.key === " ") {
         keyboard.SPACE = true;
     }
-    if (event.key == "g") {
+    if (event.key.toLowerCase() === "g") {
         keyboard.G = true;
     }
 });
 
 window.addEventListener("keyup", (event) => {
-    if (event.key == "ArrowRight") {
+    if (event.key === "ArrowRight") {
         keyboard.RIGHT = false;
     }
-    if (event.key == "ArrowLeft") {
+    if (event.key === "ArrowLeft") {
         keyboard.LEFT = false;
     }
-    if (event.key == "ArrowUp") {
+    if (event.key === "ArrowUp") {
         keyboard.UP = false;
     }
-    if (event.key == "ArrowDown") {
+    if (event.key === "ArrowDown") {
         keyboard.DOWN = false;
     }
-    if (event.key == " ") {
+    if (event.key === " ") {
         keyboard.SPACE = false;
     }
-    if (event.key == "g") {
+    if (event.key.toLowerCase() === "g") {
         keyboard.G = false;
     }
 });
@@ -172,6 +190,7 @@ function toggleFullscreen() {
 
 document.addEventListener("fullscreenchange", () => {
     let btn = document.getElementById("fullscreen-btn");
+    if (!btn) return;
 
     if (document.fullscreenElement) {
         btn.innerHTML = "🗗";
@@ -192,23 +211,57 @@ if (gameContainer) {
 
 function openDialog(dialogId) {
     let dialogRef = document.getElementById(dialogId);
+    if (!dialogRef) return;
     dialogRef.showModal();
     dialogRef.scrollTop = 0;
 }
 
 function closeDialog(dialogId) {
     let dialogRef = document.getElementById(dialogId);
+    if (!dialogRef) return;
     dialogRef.close();
 }
 
+function bindTouchButton(id, keyName) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
 
+    btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        keyboard[keyName] = true;
+    }, { passive: false });
 
-function playSound(sound) {
-    if (isMuted || !sound) return;
-    sound.currentTime = 0; // Setzt den Sound auf Anfang, falls er gerade schon lief
-    sound.play().catch(() => { }); // Verhindert Konsolenfehler bei Browser-Autoplay-Sperren
+    btn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        keyboard[keyName] = false;
+    }, { passive: false });
+
+    btn.addEventListener('touchcancel', () => {
+        keyboard[keyName] = false;
+    });
 }
 
+function bindTouchButtons() {
+    bindTouchButton('btn-left', 'LEFT');
+    bindTouchButton('btn-right', 'RIGHT');
+    bindTouchButton('btn-jump', 'SPACE');
+    bindTouchButton('btn-throw', 'G');
+}
+
+function setTouchControlsVisible(visible) {
+    const touchControls = document.getElementById('touch-controls');
+    if (!touchControls) return;
+    touchControls.classList.toggle('d-none', !visible);
+}
+
+bindTouchButtons();
+
+//#region Sound
+function playSound(sound) {
+    if (isMuted || !sound) return;
+    sound.currentTime = 0;
+    sound.play().catch(() => { });
+}
 
 function startMusic() {
     if (isMuted) return;
@@ -232,7 +285,7 @@ function toggleMute() {
             sound.currentTime = 0;
         });
     } else if (world && !world.isStopped) {
-        bgMusic.play().catch(() => {});
+        bgMusic.play().catch(() => { });
     }
 }
 
@@ -241,3 +294,4 @@ function updateMuteButton() {
     if (!btn) return;
     btn.innerHTML = isMuted ? '🔇' : '🔊';
 }
+//#endregion
