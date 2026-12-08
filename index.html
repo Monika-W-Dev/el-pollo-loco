@@ -7,25 +7,25 @@
     <title>El Pollo Loco</title>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="/img/El_pollo_loco_favicon.png">
+    <link rel="icon" type="image/png" href="img/El_pollo_loco_favicon.png">
 
-    <script src="/classes/drawable-object.class.js"></script>
-    <script src="/classes/moveable-object.class.js"></script>
-    <script src="/classes/statusbar.class.js"></script>
-    <script src="/classes/world.class.js"></script>
-    <script src="/classes/character.class.js"></script>
-    <script src="/classes/chicken.class.js"></script>
-    <script src="/classes/chick.class.js"></script>
-    <script src="/classes/clouds.class.js"></script>
-    <script src="/classes/coin.class.js"></script>
-    <script src="/classes/background-objects.class.js"></script>
-    <script src="/classes/keyboard.class.js"></script>
-    <script src="/classes/throwable-object.class.js"></script>
-    <script src="/classes/bottle.class.js"></script>
-    <script src="/classes/level.class.js"></script>
-    <script src="/classes/endboss.class.js"></script>
-    <script src="/levels/level1.js"></script>
-    <script src="/js/game.js" defer></script>
+    <script src="classes/drawable-object.class.js"></script>
+    <script src="classes/moveable-object.class.js"></script>
+    <script src="classes/statusbar.class.js"></script>
+    <script src="classes/world.class.js"></script>
+    <script src="classes/character.class.js"></script>
+    <script src="classes/chicken.class.js"></script>
+    <script src="classes/chick.class.js"></script>
+    <script src="classes/clouds.class.js"></script>
+    <script src="classes/coin.class.js"></script>
+    <script src="classes/background-objects.class.js"></script>
+    <script src="classes/keyboard.class.js"></script>
+    <script src="classes/throwable-object.class.js"></script>
+    <script src="classes/bottle.class.js"></script>
+    <script src="classes/level.class.js"></script>
+    <script src="classes/endboss.class.js"></script>
+    <script src="levels/level1.js"></script>
+    <script src="js/game.js" defer></script>
 </head>
 
 <body onload="init()">
@@ -102,22 +102,24 @@
     </div>
 
     <div id="rotate-screen" class="rotate-screen">
-    <div class="rotate-content">
-        <div class="rotate-icon" aria-hidden="true">📱↻</div>
-        <p>Please rotate your device to landscape mode to play El Pollo Loco.</p>
+        <div class="rotate-content">
+            <div class="rotate-icon" aria-hidden="true">📱↻</div>
+            <p>Please rotate your device to landscape mode to play El Pollo Loco.</p>
+        </div>
     </div>
-</div>
 
-<div id="touch-controls" class="touch-controls d-none">
-    <div class="touch-group">
-        <button type="button" class="touch-btn" id="btn-left">←</button>
-        <button type="button" class="touch-btn" id="btn-right">→</button>
+    <div id="touch-controls" class="touch-controls d-none">
+        <div class="touch-group">
+            <button type="button" class="touch-btn" id="btn-jump">Jump</button>
+            <button type="button" class="touch-btn" id="btn-throw">Bottle</button>
+        </div>
+
+        <div class="touch-group">
+            <button type="button" class="touch-btn" id="btn-left">←</button>
+            <button type="button" class="touch-btn" id="btn-right">→</button>
+        </div>
+
     </div>
-    <div class="touch-group">
-        <button type="button" class="touch-btn" id="btn-jump">Jump</button>
-        <button type="button" class="touch-btn" id="btn-throw">Bottle</button>
-    </div>
-</div>
 
 </body>
 

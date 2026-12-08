@@ -55,6 +55,10 @@ function stopWorld() {
 
 function init() {
     canvas = document.getElementById('canvas');
+    if (!gameContainer) {
+        gameContainer = document.getElementById('game-container');
+    }
+    bindTouchButtons();
     setTouchControlsVisible(false);
     showScreen('start');
 }
@@ -226,19 +230,18 @@ function bindTouchButton(id, keyName) {
     const btn = document.getElementById(id);
     if (!btn) return;
 
-    btn.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        keyboard[keyName] = true;
-    }, { passive: false });
+    const setKey = (state, e) => {
+        if (e) e.preventDefault();
+        keyboard[keyName] = state;
+    };
 
-    btn.addEventListener('touchend', (e) => {
-        e.preventDefault();
-        keyboard[keyName] = false;
-    }, { passive: false });
+    btn.addEventListener('touchstart', (e) => setKey(true, e), { passive: false });
+    btn.addEventListener('touchend', (e) => setKey(false, e), { passive: false });
+    btn.addEventListener('touchcancel', () => { keyboard[keyName] = false; });
 
-    btn.addEventListener('touchcancel', () => {
-        keyboard[keyName] = false;
-    });
+    btn.addEventListener('mousedown', (e) => setKey(true, e));
+    btn.addEventListener('mouseup', (e) => setKey(false, e));
+    btn.addEventListener('mouseleave', () => { keyboard[keyName] = false; });
 }
 
 function bindTouchButtons() {
@@ -253,8 +256,6 @@ function setTouchControlsVisible(visible) {
     if (!touchControls) return;
     touchControls.classList.toggle('d-none', !visible);
 }
-
-bindTouchButtons();
 
 //#region Sound
 function playSound(sound) {
