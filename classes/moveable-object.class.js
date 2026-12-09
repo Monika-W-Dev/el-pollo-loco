@@ -1,5 +1,4 @@
 class MoveableObject extends DrawableObject {
-
     speed;
     otherDirection = false;
     speedY = 0;
@@ -8,47 +7,73 @@ class MoveableObject extends DrawableObject {
     energy = 100;
     lastHit = 0;
 
-
+    /**
+     * Starts the gravity and horizontal friction loop for the object.
+     */
     applyGravity() {
         setInterval(() => {
-            if (this.isAboveGround() || this.speedY > 0) {
-                this.y -= this.speedY;
-                this.speedY -= this.acceleration;
-            } else {
-                this.speedY = 0;
-            }
-            if (Math.abs(this.speedX) > 0.1) {
-                this.x += this.speedX;
-                this.speedX *= 0.85; // Baut die Geschwindigkeit langsam ab (Reibung)
-            } else {
-                this.speedX = 0;
-            }
+            this.updateVerticalMotion();
+            this.updateHorizontalFriction();
         }, 1000 / 25);
     }
 
+    /**
+     * Updates vertical position and downward velocity while above ground.
+     */
+    updateVerticalMotion() {
+        if (this.isAboveGround() || this.speedY > 0) {
+            this.y -= this.speedY;
+            this.speedY -= this.acceleration;
+        } else {
+            this.speedY = 0;
+        }
+    }
 
+    /**
+     * Applies horizontal damping until horizontal speed settles to zero.
+     */
+    updateHorizontalFriction() {
+        if (Math.abs(this.speedX) > 0.1) {
+            this.x += this.speedX;
+            this.speedX *= 0.85;
+        } else {
+            this.speedX = 0;
+        }
+    }
 
-    //#region Game Controls
+    /**
+     * Moves the object to the right by its movement speed.
+     */
     moveRight() {
         this.x += this.speed;
     }
 
+    /**
+     * Moves the object to the left by its movement speed.
+     */
     moveLeft() {
         this.x -= this.speed;
     }
 
+    /**
+     * Initiates an upward jump and plays the jump sound effect.
+     */
     jump() {
-        // this.y -= this.speedY;
         this.speedY = 22;
-        playSound(sounds.jump);
+        playSound(SOUNDS.jump);
     }
 
+    /**
+     * Applies a short upward bounce velocity.
+     */
     bounce() {
         this.speedY = 15;
     }
-    //#endregion
 
-    //#region Status 
+    /**
+     * Checks whether the object is currently above its ground baseline.
+     * @returns {boolean} True if airborne or a throwable object.
+     */
     isAboveGround() {
         if (this instanceof ThrowableObject) {
             return true;
@@ -57,6 +82,11 @@ class MoveableObject extends DrawableObject {
         }
     }
 
+    /**
+     * Checks axis-aligned bounding box collision with another moveable object.
+     * @param {MoveableObject} mo - Target moveable object to test against.
+     * @returns {boolean} True if the offset hitboxes overlap.
+     */
     isColliding(mo) {
         return this.x + this.width - this.offset.right > mo.x + mo.offset.left &&
             this.y + this.height - this.offset.bottom > mo.y + mo.offset.top &&
@@ -64,6 +94,11 @@ class MoveableObject extends DrawableObject {
             this.y + this.offset.top < mo.y + mo.height - mo.offset.bottom;
     }
 
+    /**
+     * Checks whether this object lands on top of another moveable object.
+     * @param {MoveableObject} mo - Target moveable object underneath.
+     * @returns {boolean} True if colliding from above while descending.
+     */
     isCollidingFromAbove(mo) {
         let characterBottom = this.y + this.height - this.offset.bottom;
         let enemyTop = mo.y + mo.offset.top + 2;
@@ -72,6 +107,9 @@ class MoveableObject extends DrawableObject {
             characterBottom <= enemyTop + (mo.height * 0.6);
     }
 
+    /**
+     * Applies damage, knockback, and sound feedback when hit if not invulnerable.
+     */
     hit() {
         if (this.isHurt()) {
             return;
@@ -79,33 +117,45 @@ class MoveableObject extends DrawableObject {
         this.energy -= 10;
         if (this.energy <= 0) {
             this.energy = 0;
-            // this.gameOver();
         } else {
-            this.lastHit = new Date().getTime();
-            this.bounce();
-            playSound(sounds.hurt);
-            if (this.otherDirection) {
-                this.speedX = 12;
-            } else {
-                this.speedX = -12;
-            }
+            this.applyKnockback();
         }
     }
 
-    isHurt() {
-        let timepassed = new Date().getTime() - this.lastHit;
-        timepassed = timepassed / 1000;
-        return timepassed < 1.2;
+    /**
+     * Records the hit timestamp, triggers bounce and hurt sound, and sets knockback speed.
+     */
+    applyKnockback() {
+        this.lastHit = new Date().getTime();
+        this.bounce();
+        playSound(SOUNDS.hurt);
+        this.speedX = this.otherDirection ? 12 : -12;
     }
 
+    /**
+     * Checks whether the object is still in its post-hit invulnerability window.
+     * @returns {boolean} True if less than 1.2 seconds have elapsed since the last hit.
+     */
+    isHurt() {
+        let timePassed = new Date().getTime() - this.lastHit;
+        timePassed = timePassed / 1000;
+        return timePassed < 1.2;
+    }
+
+    /**
+     * Checks whether the object has zero energy remaining.
+     * @returns {boolean} True if energy equals zero.
+     */
     isDead() {
         return this.energy == 0;
     }
 
+    /**
+     * Marks the object as defeated, stops movement, and plays the defeat sound.
+     */
     kill() {
-        playSound(sounds.chicken);
+        playSound(SOUNDS.chicken);
         this.energy = 0;
         this.speed = 0;
     }
-    //#endregion
 }
