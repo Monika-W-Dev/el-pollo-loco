@@ -20,9 +20,9 @@ class World {
     reachedEndboss = false;
 
     /**
-     * Creates the game world, initializes rendering and level entities, and starts the game loops.
-     * @param {HTMLCanvasElement} canvas - Target canvas element for rendering.
-     * @param {Keyboard} keyboard - Keyboard input state object.
+- Creates the game world, initializes rendering and level entities, and starts the game loops.
+- @param {HTMLCanvasElement} canvas - Target canvas element for rendering.
+- @param {Keyboard} keyboard - Keyboard input state object.
      */
     constructor(canvas, keyboard) {
         this.ctx = canvas.getContext("2d");
@@ -36,14 +36,14 @@ class World {
     }
 
     /**
-     * Links the world instance to the main character.
+- Links the world instance to the main character.
      */
     setWorld() {
         this.character.world = this;
     }
 
     /**
-     * Starts the main game logic interval loop.
+- Starts the main game logic interval loop.
      */
     run() {
         setStoppableInterval(() => {
@@ -55,7 +55,7 @@ class World {
     }
 
     /**
-     * Runs all collision and item pickup checks for the current tick.
+- Runs all collision and item pickup checks for the current tick.
      */
     checkCollisions() {
         this.checkEnemyCollisions();
@@ -66,39 +66,46 @@ class World {
     }
 
     /**
-     * Checks collisions between the character and active enemies.
+- Checks collisions between the character and active enemies.
      */
     checkEnemyCollisions() {
+        let stompedEnemies = new Set();
+        let hasBounced = false;
+
         this.level.enemies.forEach((enemy) => {
-            if (enemy.isDead()) return;
-            if (!(enemy instanceof Endboss) && this.handleAboveCollision(enemy)) {
-                return;
+            if (enemy.isDead() || enemy instanceof Endboss) return;
+            if (this.character.isCollidingFromAbove(enemy)) {
+                this.handleAboveCollision(enemy);
+                stompedEnemies.add(enemy);
+                hasBounced = true;
             }
+        });
+
+        if (hasBounced) {
+            this.character.bounce();
+        }
+
+        this.level.enemies.forEach((enemy) => {
+            if (enemy.isDead() || stompedEnemies.has(enemy)) return;
             this.handleNormalEnemyCollision(enemy);
         });
     }
 
     /**
-     * Handles stomping an enemy from above and removes it after a short delay.
-     * @param {MoveableObject} enemy - Enemy hit from above.
-     * @returns {boolean} True if an above-collision occurred.
+- Handles stomping an enemy from above and removes it after a short delay.
+- @param {MoveableObject} enemy - Enemy hit from above.
      */
     handleAboveCollision(enemy) {
-        if (this.character.isCollidingFromAbove(enemy)) {
-            this.character.bounce();
-            enemy.kill();
-            setTimeout(() => {
-                let i = this.level.enemies.indexOf(enemy);
-                if (i !== -1) this.level.enemies.splice(i, 1);
-            }, 1000);
-            return true;
-        }
-        return false;
+        enemy.kill();
+        setTimeout(() => {
+            let i = this.level.enemies.indexOf(enemy);
+            if (i !== -1) this.level.enemies.splice(i, 1);
+        }, 1000);
     }
 
     /**
-     * Applies damage to the character on a side or body collision with an enemy.
-     * @param {MoveableObject} enemy - Colliding enemy instance.
+- Applies damage to the character on a side or body collision with an enemy.
+- @param {MoveableObject} enemy - Colliding enemy instance.
      */
     handleNormalEnemyCollision(enemy) {
         if (this.character.isColliding(enemy) && !this.character.isDead()) {
@@ -108,7 +115,7 @@ class World {
     }
 
     /**
-     * Checks and processes collisions between the character and collectible coins.
+- Checks and processes collisions between the character and collectible coins.
      */
     checkCoinCollisions() {
         this.level.coins.forEach((coin, index) => {
@@ -125,7 +132,7 @@ class World {
     }
 
     /**
-     * Checks and processes collisions between the character and collectible bottles.
+- Checks and processes collisions between the character and collectible bottles.
      */
     checkBottleCollisions() {
         this.level.bottles.forEach((bottle, index) => {
@@ -142,7 +149,7 @@ class World {
     }
 
     /**
-     * Checks collisions of thrown bottles and splashes bottles that hit the ground.
+- Checks collisions of thrown bottles and splashes bottles that hit the ground.
      */
     checkThrowableCollisions() {
         this.throwableObjects.forEach((bottle) => {
@@ -155,8 +162,8 @@ class World {
     }
 
     /**
-     * Triggers splash state, sound, and delayed removal for a bottle.
-     * @param {ThrowableObject} bottle - Bottle to splash and remove.
+- Triggers splash state, sound, and delayed removal for a bottle.
+- @param {ThrowableObject} bottle - Bottle to splash and remove.
      */
     splashBottle(bottle) {
         bottle.isSplash = true;
@@ -169,8 +176,8 @@ class World {
     }
 
     /**
-     * Handles a thrown bottle hitting the endboss and updates the boss health bar.
-     * @param {ThrowableObject} bottle - Thrown bottle instance.
+- Handles a thrown bottle hitting the endboss and updates the boss health bar.
+- @param {ThrowableObject} bottle - Thrown bottle instance.
      */
     checkBottleEndbossCollision(bottle) {
         if (this.endboss && this.endboss.isColliding(bottle) && !this.endboss.isDead() && !this.endboss.isHurt() && !bottle.isSplash) {
@@ -182,7 +189,7 @@ class World {
     }
 
     /**
-     * Applies direct contact damage when the character collides with the endboss.
+- Applies direct contact damage when the character collides with the endboss.
      */
     checkEndbossCharacterCollision() {
         if (this.endboss && this.character.isColliding(this.endboss) && !this.character.isDead() && !this.endboss.isDead()) {
@@ -192,8 +199,8 @@ class World {
     }
 
     /**
-     * Defeats normal enemies hit by a thrown bottle and splashes the bottle.
-     * @param {ThrowableObject} bottle - Thrown bottle instance.
+- Defeats normal enemies hit by a thrown bottle and splashes the bottle.
+- @param {ThrowableObject} bottle - Thrown bottle instance.
      */
     checkBottleNormalEnemyCollision(bottle) {
         this.level.enemies.forEach((enemy) => {
@@ -206,7 +213,7 @@ class World {
     }
 
     /**
-     * Activates the endboss and darkens clouds once the character reaches the boss zone.
+- Activates the endboss and darkens clouds once the character reaches the boss zone.
      */
     checkEndbossReached() {
         if (!this.endboss) {
@@ -222,7 +229,7 @@ class World {
     }
 
     /**
-     * Spawns a new throwable bottle when the throw key is pressed and cooldown allows.
+- Spawns a new throwable bottle when the throw key is pressed and cooldown allows.
      */
     checkThrowObjects() {
         if (this.keyboard.G && this.character.energy > 0 && this.bottle.length > 0 && this.canThrow) {
@@ -230,6 +237,7 @@ class World {
             let throwable = new ThrowableObject(bottleX, this.character.y + 80, this.character.otherDirection);
             this.throwableObjects.push(throwable);
             this.bottle.pop();
+            this.character.resetIdleTimer();
             let percentage = (this.bottle.length / this.maxItems) * 100;
             this.statusBarBottles.setPercentage(percentage);
             this.canThrow = false;
@@ -238,11 +246,11 @@ class World {
     }
 
     /**
-     * Moves a world item into the player inventory up to `maxItems`.
-     * @param {DrawableObject} item - Collectible item instance.
-     * @param {DrawableObject[]} mapArray - Source array in the level.
-     * @param {number} index - Item index within `mapArray`.
-     * @param {DrawableObject[]} inventoryArray - Target inventory array.
+- Moves a world item into the player inventory up to `maxItems`.
+- @param {DrawableObject} item - Collectible item instance.
+- @param {DrawableObject[]} mapArray - Source array in the level.
+- @param {number} index - Item index within `mapArray`.
+- @param {DrawableObject[]} inventoryArray - Target inventory array.
      */
     collectItem(item, mapArray, index, inventoryArray) {
         if (inventoryArray.length < this.maxItems) {
@@ -252,7 +260,7 @@ class World {
     }
 
     /**
-     * Checks win and loss conditions and triggers the end screen once.
+- Checks win and loss conditions and triggers the end screen once.
      */
     gameOver() {
         if (this.isStopped) return;
@@ -266,7 +274,7 @@ class World {
     }
 
     /**
-     * Renders the world layers, HUD status bars, and active entities on the canvas.
+- Renders the world layers, HUD status bars, and active entities on the canvas.
      */
     draw() {
         if (this.isStopped) return;
@@ -276,8 +284,8 @@ class World {
         this.addObjectsToMap(this.level.backgroundObjects);
         this.drawClouds();
         this.drawStatusBars(cameraX);
-        this.addObjectsToMap(this.level.enemies);
         this.addObjectsToMap(this.level.bottles);
+        this.addObjectsToMap(this.level.enemies);
         this.addObjectsToMap(this.level.coins);
         this.addObjectsToMap(this.throwableObjects);
         this.addToMap(this.character);
@@ -286,8 +294,8 @@ class World {
     }
 
     /**
-     * Draws fixed HUD status bars while temporarily resetting camera translation.
-     * @param {number} cameraX - Current rounded horizontal camera offset.
+- Draws fixed HUD status bars while temporarily resetting camera translation.
+- @param {number} cameraX - Current rounded horizontal camera offset.
      */
     drawStatusBars(cameraX) {
         this.ctx.translate(-cameraX, 0);
@@ -301,7 +309,7 @@ class World {
     }
 
     /**
-     * Stops rendering and cancels the active animation frame.
+- Stops rendering and cancels the active animation frame.
      */
     stop() {
         this.isStopped = true;
@@ -311,8 +319,8 @@ class World {
     }
 
     /**
-     * Draws an array of drawable objects onto the canvas.
-     * @param {DrawableObject[]} objects - Objects to render.
+- Draws an array of drawable objects onto the canvas.
+- @param {DrawableObject[]} objects - Objects to render.
      */
     addObjectsToMap(objects) {
         objects.forEach((object) => {
@@ -321,8 +329,8 @@ class World {
     }
 
     /**
-     * Draws a single object, flipping it horizontally when facing left.
-     * @param {DrawableObject} mo - Object to render.
+- Draws a single object, flipping it horizontally when facing left.
+- @param {DrawableObject} mo - Object to render.
      */
     addToMap(mo) {
         if (mo.otherDirection) {
@@ -335,8 +343,8 @@ class World {
     }
 
     /**
-     * Flips the canvas horizontally around the object's width for left-facing sprites.
-     * @param {DrawableObject} mo - Object being flipped.
+- Flips the canvas horizontally around the object's width for left-facing sprites.
+- @param {DrawableObject} mo - Object being flipped.
      */
     flipImage(mo) {
         this.ctx.save();
@@ -346,8 +354,8 @@ class World {
     }
 
     /**
-     * Restores the canvas state and un-flips the object's x coordinate.
-     * @param {DrawableObject} mo - Object being restored.
+- Restores the canvas state and un-flips the object's x coordinate.
+- @param {DrawableObject} mo - Object being restored.
      */
     flipImageReverse(mo) {
         mo.x = mo.x * -1;
@@ -355,7 +363,7 @@ class World {
     }
 
     /**
-     * Renders clouds with their individual brightness filter applied.
+- Renders clouds with their individual brightness filter applied.
      */
     drawClouds() {
         this.level.clouds.forEach((cloud) => {
@@ -366,8 +374,8 @@ class World {
     }
 
     /**
-     * Populates background layer segments across the level width.
-     * @param {number} numSegments - Number of background segments to generate.
+- Populates background layer segments across the level width.
+- @param {number} numSegments - Number of background segments to generate.
      */
     initBackground(numSegments) {
         const SEGMENT_WIDTH = 719;
@@ -379,11 +387,11 @@ class World {
     }
 
     /**
-     * Appends one parallax background set for a given segment index.
-     * @param {number} index - Segment index used for position and image alternation.
-     * @param {number} width - Base width of a single segment.
-     * @param {number} height - Height of a background layer.
-     * @param {number} drawWidth - Overlapping draw width to prevent seams.
+- Appends one parallax background set for a given segment index.
+- @param {number} index - Segment index used for position and image alternation.
+- @param {number} width - Base width of a single segment.
+- @param {number} height - Height of a background layer.
+- @param {number} drawWidth - Overlapping draw width to prevent seams.
      */
     addBackgroundSegment(index, width, height, drawWidth) {
         let x = index * width;

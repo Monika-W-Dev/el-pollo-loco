@@ -47,9 +47,6 @@ class Endboss extends MoveableObject {
         'img/4_enemie_boss_chicken/5_dead/G26.png'
     ];
 
-    /**
-     * Creates the endboss, loads all animation sprites, sets initial position, and starts loops.
-     */
     constructor() {
         super().loadImage(this.IMAGES_ALERT[0]);
         this.loadImages(this.IMAGES_ALERT);
@@ -62,9 +59,23 @@ class Endboss extends MoveableObject {
         this.animate();
     }
 
-    /**
-     * Reduces boss energy when hit and records the hit timestamp if not currently hurt.
-     */
+    getWorld() {
+        return this.world || window.world;
+    }
+
+    getMaxSpeed() {
+        let world = this.getWorld();
+        return world && world.character && typeof world.character.speed === 'number'
+            ? world.character.speed
+            : 4;
+    }
+
+    getRageFactor() {
+        if (this.energy <= 40) return 1.55;
+        if (this.energy <= 60) return 1.25;
+        return 1;
+    }
+
     hit() {
         if (this.isHurt()) {
             return;
@@ -76,44 +87,27 @@ class Endboss extends MoveableObject {
         this.lastHit = new Date().getTime();
     }
 
-    /**
-     * Checks whether the endboss is still within its post-hit invulnerability window.
-     * @returns {boolean} True if less than 1.2 seconds have passed since the last hit.
-     */
     isHurt() {
         let timePassed = new Date().getTime() - this.lastHit;
         timePassed = timePassed / 1000;
         return timePassed < 1.2;
     }
 
-    /**
-     * Checks whether the endboss has no energy remaining.
-     * @returns {boolean} True if energy is zero.
-     */
     isDead() {
         return this.energy == 0;
     }
 
-    /**
-     * Starts both the animation and movement loops for the endboss.
-     */
     animate() {
         this.startAnimationLoop();
         this.startMovementLoop();
     }
 
-    /**
-     * Starts the interval loop that updates the endboss sprite animation.
-     */
     startAnimationLoop() {
         setInterval(() => {
             this.updateBossAnimation();
         }, 200);
     }
 
-    /**
-     * Plays the sprite animation matching the current boss state.
-     */
     updateBossAnimation() {
         if (this.isDead()) {
             this.playAnimation(this.IMAGES_DEAD);
@@ -128,12 +122,10 @@ class Endboss extends MoveableObject {
         }
     }
 
-    /**
-     * Starts the interval loop that triggers and updates endboss movement.
-     */
     startMovementLoop() {
         setInterval(() => {
-            if (this.bossState === 'waiting' && window.world && window.world.character.x >= 1800) {
+            let world = this.getWorld();
+            if (this.bossState === 'waiting' && world && world.character.x >= 1800) {
                 this.bossState = 'entering';
             }
             if (!this.isDead() && !this.isHurt()) {
@@ -142,9 +134,6 @@ class Endboss extends MoveableObject {
         }, 1000 / 60);
     }
 
-    /**
-     * Executes the movement step for the active boss phase.
-     */
     updateBossMovement() {
         if (this.bossState === 'entering') {
             this.moveEntering();
@@ -155,35 +144,40 @@ class Endboss extends MoveableObject {
         }
     }
 
-    /**
-     * Moves the endboss leftward until reaching the arena entry position.
-     */
     moveEntering() {
-        this.x -= 5;
+        let speed = Math.min(4, this.getMaxSpeed());
+        this.x -= speed;
         this.otherDirection = false;
-        if (this.x <= 2400) {
+        if (this.x <= 2350) {
             this.bossState = 'attacking_forward';
         }
     }
 
-    /**
-     * Advances the endboss forward to the left until reaching the attack limit.
-     */
     moveAttackingForward() {
-        this.x -= 4;
+        let world = this.getWorld();
+        let charX = world ? world.character.x : 1800;
+        let minLimit = Math.max(1200, charX - 80);
+        let speed = Math.min(4.2 * this.getRageFactor(), this.getMaxSpeed());
+
+        this.x -= speed;
         this.otherDirection = false;
-        if (this.x <= 2100) {
+
+        if (this.x <= minLimit) {
             this.bossState = 'returning';
         }
     }
 
-    /**
-     * Moves the endboss back rightward to the starting patrol position.
-     */
     moveReturning() {
-        this.x += 2;
+        let world = this.getWorld();
+        let charX = world ? world.character.x : 1800;
+        let levelEnd = world?.level?.level_end_x ?? 2550;
+        let maxLimit = Math.min(levelEnd - this.width, charX + 380);
+        let speed = Math.min(2.6 * this.getRageFactor(), this.getMaxSpeed());
+
+        this.x += speed;
         this.otherDirection = true;
-        if (this.x >= 2400) {
+
+        if (this.x >= maxLimit || this.x >= levelEnd - this.width) {
             this.bossState = 'attacking_forward';
         }
     }

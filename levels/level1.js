@@ -66,6 +66,9 @@ function createLevelBottles() {
         new Bottle(),
         new Bottle(),
         new Bottle(),
+        new Bottle(),
+        new Bottle(),
+        new Bottle(),
         new Bottle()
     ];
 }

@@ -44,6 +44,17 @@ class ThrowableObject extends MoveableObject {
     }
 
     /**
+     * Updates vertical arc motion without clamping to the character ground baseline.
+     */
+    updateVerticalMotion() {
+        if (this.isSplash) {
+            return;
+        }
+        this.y -= this.speedY;
+        this.speedY -= this.acceleration;
+    }
+
+    /**
      * Starts the interval loop moving the bottle horizontally until it splashes.
      */
     startFlightLoop() {

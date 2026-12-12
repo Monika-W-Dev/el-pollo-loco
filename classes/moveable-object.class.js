@@ -24,7 +24,12 @@ class MoveableObject extends DrawableObject {
         if (this.isAboveGround() || this.speedY > 0) {
             this.y -= this.speedY;
             this.speedY -= this.acceleration;
+            if (this.y >= 188 && this.speedY < 0) {
+                this.y = 188;
+                this.speedY = 0;
+            }
         } else {
+            this.y = 188;
             this.speedY = 0;
         }
     }
@@ -78,7 +83,7 @@ class MoveableObject extends DrawableObject {
         if (this instanceof ThrowableObject) {
             return true;
         } else {
-            return this.y < 180;
+            return this.y < 188;
         }
     }
 

@@ -20,11 +20,13 @@ class Character extends MoveableObject {
         'img/2_character_pepe/2_walk/W-26.png'
     ];
     IMAGES_JUMPING = [
-        'img/2_character_pepe/3_jump/J-31.png',
+        // 'img/2_character_pepe/3_jump/J-31.png',
         'img/2_character_pepe/3_jump/J-32.png',
         'img/2_character_pepe/3_jump/J-33.png',
         'img/2_character_pepe/3_jump/J-34.png',
         'img/2_character_pepe/3_jump/J-35.png',
+        'img/2_character_pepe/3_jump/J-35.png',
+        // 'img/2_character_pepe/3_jump/J-36.png',
         'img/2_character_pepe/3_jump/J-36.png',
         'img/2_character_pepe/3_jump/J-37.png',
         'img/2_character_pepe/3_jump/J-38.png',
@@ -169,11 +171,21 @@ class Character extends MoveableObject {
      * Plays either the long idle sleep animation or the standard idle animation.
      */
     playIdleAnimation() {
-        if (this.isSleeping()) {
+        if (this.isSleeping() && !this.hasAnyKeyPressed()) {
             this.playAnimation(this.IMAGES_LONG_IDLE);
         } else {
             this.playAnimation(this.IMAGES_IDLE);
         }
+    }
+
+    /**
+         * Checks and returns if a key is pressed.
+         */
+    hasAnyKeyPressed() {
+        if (!this.world || !this.world.keyboard) {
+            return false;
+        }
+        return Object.values(this.world.keyboard).some(Boolean);
     }
 
     /**
@@ -184,7 +196,7 @@ class Character extends MoveableObject {
             if (!this.isDead() && !this.isHurt() && this.isAboveGround()) {
                 this.playAnimation(this.IMAGES_JUMPING);
             }
-        }, 220);
+        }, 210);
     }
 
     /**

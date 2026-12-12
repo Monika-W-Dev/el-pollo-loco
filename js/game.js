@@ -33,10 +33,10 @@ SOUNDS.jump.volume = 0.4;
 SOUNDS.coin.volume = 0.5;
 
 /**
- * Registers an interval ID so it can be cleared when stopping the world.
- * @param {Function} fn - Callback executed on each interval tick.
- * @param {number} time - Interval delay in milliseconds.
- * @returns {number} Created interval identifier.
+- Registers an interval ID so it can be cleared when stopping the world.
+- @param {Function} fn - Callback executed on each interval tick.
+- @param {number} time - Interval delay in milliseconds.
+- @returns {number} Created interval identifier.
  */
 function setStoppableInterval(fn, time) {
     let id = setInterval(fn, time);
@@ -45,7 +45,7 @@ function setStoppableInterval(fn, time) {
 }
 
 /**
- * Clears all active tracked intervals and resets the tracking list.
+- Clears all active tracked intervals and resets the tracking list.
  */
 function clearAllIntervals() {
     intervalIds.forEach((id) => clearInterval(id));
@@ -53,7 +53,7 @@ function clearAllIntervals() {
 }
 
 /**
- * Resets all keyboard input flags to false.
+- Resets all keyboard input flags to false.
  */
 function resetKeyboard() {
     keyboard.LEFT = false;
@@ -65,7 +65,7 @@ function resetKeyboard() {
 }
 
 /**
- * Stops active game loops, resets input states, and disposes the current world.
+- Stops active game loops, resets input states, and disposes the current world.
  */
 function stopWorld() {
     clearAllIntervals();
@@ -77,7 +77,7 @@ function stopWorld() {
 }
 
 /**
- * Initializes DOM references, mute state, touch controls, and the start screen.
+- Initializes DOM references, mute state, touch controls, and the start screen.
  */
 function init() {
     canvas = document.getElementById('canvas');
@@ -91,7 +91,7 @@ function init() {
 }
 
 /**
- * Starts a new game session, resets the world, and begins background music.
+- Starts a new game session, resets the world, and begins background music.
  */
 function startGame() {
     stopWorld();
@@ -105,9 +105,9 @@ function startGame() {
 }
 
 /**
- * Returns the background class and button label for a given screen state.
- * @param {string} type - Screen type ('start', 'won', or 'lost').
- * @returns {{bgClass: string, label: string}} Screen styling and button label.
+- Returns the background class and button label for a given screen state.
+- @param {string} type - Screen type ('start', 'won', or 'lost').
+- @returns {{bgClass: string, label: string}} Screen styling and button label.
  */
 function getScreenConfig(type) {
     if (type === 'start') return { bgClass: 'bg-start', label: 'Start Game' };
@@ -116,8 +116,8 @@ function getScreenConfig(type) {
 }
 
 /**
- * Displays the requested overlay screen and updates its background and label.
- * @param {string} type - Screen type ('start', 'won', or 'lost').
+- Displays the requested overlay screen and updates its background and label.
+- @param {string} type - Screen type ('start', 'won', or 'lost').
  */
 function showScreen(type) {
     let screen = document.getElementById('game-screen');
@@ -130,8 +130,8 @@ function showScreen(type) {
 }
 
 /**
- * Toggles visibility of start footer links versus the in-game home button.
- * @param {boolean} show - True to show start footer links, false to show the home button.
+- Toggles visibility of start footer links versus the in-game home button.
+- @param {boolean} show - True to show start footer links, false to show the home button.
  */
 function toggleStartFooterItems(show) {
     document.getElementById('imprint').classList.toggle('d-none', !show);
@@ -140,8 +140,8 @@ function toggleStartFooterItems(show) {
 }
 
 /**
- * Stops the active game, plays the outcome sound, and shows the result screen.
- * @param {string} status - Game outcome ('won' or 'lost').
+- Stops the active game, plays the outcome sound, and shows the result screen.
+- @param {string} status - Game outcome ('won' or 'lost').
  */
 function showEndScreen(status) {
     stopWorld();
@@ -153,7 +153,7 @@ function showEndScreen(status) {
 }
 
 /**
- * Returns from an active game or end screen back to the start screen.
+- Returns from an active game or end screen back to the start screen.
  */
 function returnToStart() {
     stopWorld();
@@ -164,9 +164,9 @@ function returnToStart() {
 }
 
 /**
- * Updates keyboard state flags for supported key press or release events.
- * @param {KeyboardEvent} event - Triggered keyboard event.
- * @param {boolean} isPressed - True on keydown, false on keyup.
+- Updates keyboard state flags for supported key press or release events.
+- @param {KeyboardEvent} event - Triggered keyboard event.
+- @param {boolean} isPressed - True on keydown, false on keyup.
  */
 function updateKeyStateFromEvent(event, isPressed) {
     let keyName = KEY_MAP[event.key] || KEY_MAP[event.key.toLowerCase()];
@@ -177,8 +177,8 @@ window.addEventListener('keydown', (event) => updateKeyStateFromEvent(event, tru
 window.addEventListener('keyup', (event) => updateKeyStateFromEvent(event, false));
 
 /**
- * Requests fullscreen mode on the target container element across browser prefixes.
- * @param {HTMLElement} elem - Container element to enter fullscreen.
+- Requests fullscreen mode on the target container element across browser prefixes.
+- @param {HTMLElement} elem - Container element to enter fullscreen.
  */
 function requestContainerFullscreen(elem) {
     let requestFn = elem.requestFullscreen || elem.webkitRequestFullscreen || elem.msRequestFullscreen;
@@ -186,7 +186,7 @@ function requestContainerFullscreen(elem) {
 }
 
 /**
- * Exits fullscreen mode across browser prefixes if available.
+- Exits fullscreen mode across browser prefixes if available.
  */
 function exitContainerFullscreen() {
     let exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
@@ -194,7 +194,7 @@ function exitContainerFullscreen() {
 }
 
 /**
- * Toggles fullscreen state for the game container.
+- Toggles fullscreen state for the game container.
  */
 function toggleFullscreen() {
     let elem = document.getElementById('game-container');
@@ -215,8 +215,8 @@ if (gameContainer) {
 }
 
 /**
- * Opens a modal dialog by ID and resets its scroll position.
- * @param {string} dialogId - ID of the `<dialog>` element to open.
+- Opens a modal dialog by ID and resets its scroll position.
+- @param {string} dialogId - ID of the `<dialog>` element to open.
  */
 function openDialog(dialogId) {
     let dialogRef = document.getElementById(dialogId);
@@ -226,8 +226,8 @@ function openDialog(dialogId) {
 }
 
 /**
- * Closes a modal dialog by ID if it exists.
- * @param {string} dialogId - ID of the `<dialog>` element to close.
+- Closes a modal dialog by ID if it exists.
+- @param {string} dialogId - ID of the `<dialog>` element to close.
  */
 function closeDialog(dialogId) {
     let dialogRef = document.getElementById(dialogId);
@@ -235,10 +235,10 @@ function closeDialog(dialogId) {
 }
 
 /**
- * Sets a specific keyboard flag while optionally preventing default browser behavior.
- * @param {string} keyName - Property name on `keyboard`.
- * @param {boolean} state - Target boolean state for the key.
- * @param {Event} [event] - Optional DOM input event.
+- Sets a specific keyboard flag while optionally preventing default browser behavior.
+- @param {string} keyName - Property name on `keyboard`.
+- @param {boolean} state - Target boolean state for the key.
+- @param {Event} [event] - Optional DOM input event.
  */
 function setKeyState(keyName, state, event) {
     if (event) event.preventDefault();
@@ -246,24 +246,26 @@ function setKeyState(keyName, state, event) {
 }
 
 /**
- * Attaches touch, mouse, and context-menu listeners to an on-screen control button.
- * @param {HTMLElement} btn - Button element to bind.
- * @param {string} keyName - Keyboard flag controlled by the button.
+- Attaches touch, mouse, and context-menu listeners to an on-screen control button.
+- @param {HTMLElement} btn - Button element to bind.
+- @param {string} keyName - Keyboard flag controlled by the button.
  */
 function attachButtonEvents(btn, keyName) {
     btn.addEventListener('touchstart', (e) => setKeyState(keyName, true, e), { passive: false });
+    btn.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     btn.addEventListener('touchend', (e) => setKeyState(keyName, false, e), { passive: false });
     btn.addEventListener('touchcancel', () => setKeyState(keyName, false));
     btn.addEventListener('mousedown', (e) => setKeyState(keyName, true, e));
     btn.addEventListener('mouseup', (e) => setKeyState(keyName, false, e));
     btn.addEventListener('mouseleave', () => setKeyState(keyName, false));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    btn.addEventListener('selectstart', (e) => e.preventDefault());
 }
 
 /**
- * Binds touch and mouse controls to a button element by ID if present.
- * @param {string} id - DOM element ID of the control button.
- * @param {string} keyName - Keyboard flag controlled by the button.
+- Binds touch and mouse controls to a button element by ID if present.
+- @param {string} id - DOM element ID of the control button.
+- @param {string} keyName - Keyboard flag controlled by the button.
  */
 function bindTouchButton(id, keyName) {
     const BTN = document.getElementById(id);
@@ -271,7 +273,7 @@ function bindTouchButton(id, keyName) {
 }
 
 /**
- * Binds all on-screen touch control buttons for movement, jumping, and throwing.
+- Binds all on-screen touch control buttons for movement, jumping, and throwing.
  */
 function bindTouchButtons() {
     bindTouchButton('btn-left', 'LEFT');
@@ -281,8 +283,8 @@ function bindTouchButtons() {
 }
 
 /**
- * Shows or hides the on-screen touch controls container.
- * @param {boolean} visible - True to display touch controls, false to hide them.
+- Shows or hides the on-screen touch controls container.
+- @param {boolean} visible - True to display touch controls, false to hide them.
  */
 function setTouchControlsVisible(visible) {
     const TOUCH_CONTROLS = document.getElementById('touch-controls');
@@ -290,8 +292,8 @@ function setTouchControlsVisible(visible) {
 }
 
 /**
- * Plays a sound effect from the start if audio is not muted.
- * @param {HTMLAudioElement} sound - Audio instance to play.
+- Plays a sound effect from the start if audio is not muted.
+- @param {HTMLAudioElement} sound - Audio instance to play.
  */
 function playSound(sound) {
     if (isMuted || !sound) return;
@@ -300,7 +302,7 @@ function playSound(sound) {
 }
 
 /**
- * Starts looping background music from the beginning if not muted.
+- Starts looping background music from the beginning if not muted.
  */
 function startMusic() {
     if (isMuted) return;
@@ -309,7 +311,7 @@ function startMusic() {
 }
 
 /**
- * Pauses background music and resets its playback position.
+- Pauses background music and resets its playback position.
  */
 function stopMusic() {
     BG_MUSIC.pause();
@@ -317,7 +319,7 @@ function stopMusic() {
 }
 
 /**
- * Pauses or resumes audio playback according to the current mute state.
+- Pauses or resumes audio playback according to the current mute state.
  */
 function applyMuteAudioState() {
     if (isMuted) {
@@ -329,7 +331,7 @@ function applyMuteAudioState() {
 }
 
 /**
- * Loads the persisted mute setting from local storage and syncs the UI button.
+- Loads the persisted mute setting from local storage and syncs the UI button.
  */
 function loadMuteState() {
     let savedMute = localStorage.getItem(MUTE_STORAGE_KEY);
@@ -339,14 +341,14 @@ function loadMuteState() {
 }
 
 /**
- * Saves the current mute state to local storage.
+- Saves the current mute state to local storage.
  */
 function saveMuteState() {
     localStorage.setItem(MUTE_STORAGE_KEY, String(isMuted));
 }
 
 /**
- * Toggles global audio mute state, persists it, updates the button icon, and applies audio changes.
+- Toggles global audio mute state, persists it, updates the button icon, and applies audio changes.
  */
 function toggleMute() {
     isMuted = !isMuted;
@@ -356,7 +358,7 @@ function toggleMute() {
 }
 
 /**
- * Updates the mute button icon to reflect the current mute state.
+- Updates the mute button icon to reflect the current mute state.
  */
 function updateMuteButton() {
     let btn = document.getElementById('mute-btn');
